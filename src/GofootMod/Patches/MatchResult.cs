@@ -1,3 +1,4 @@
+using System.Reflection.Emit;
 using HarmonyLib;
 
 namespace GofootMod.Patches;
@@ -19,8 +20,6 @@ public static class MatchResult
     }
 
     // Should the attacking side score? `natural` is what the engine rolled.
-    // ponytail: a 0-0 needs one human shot to win (or one opponent shot to lose); a match
-    // with no shot at all stays 0-0.
     public static bool Goal(MatchEngine.LiveMatch lm, bool attackHome, bool natural)
     {
         int mode = Mode;
@@ -108,6 +107,58 @@ public static class MatchResult
                 goal = (mode == 1) == (_penHome == homeHuman);
             }
             if (goal != natural) __result = goal ? "goal" : "miss";
+        }
+    }
+
+    // From minute 85, while the result isn't there yet, hand the ball to the side that must
+    // score, in the attacking third, and make its next action a shot (Goal() then scores it).
+    // ActionType is a private enum: Shot = 5.
+    [ThreadStatic] static bool _forceShot;
+
+    [HarmonyPatch(typeof(MatchEngine), "ResolveAction")]
+    static class LateChance
+    {
+        static void Prefix(MatchEngine.LiveMatch lm, int minute)
+        {
+            _forceShot = false;
+            int mode = Mode;
+            if (mode == 0 || minute < 85) return;
+            bool homeHuman = Human.Team(lm.HomeTeamId);
+            if (homeHuman == Human.Team(lm.AwayTeamId)) return;
+            int h = homeHuman ? lm.HomeScore : lm.AwayScore, o = homeHuman ? lm.AwayScore : lm.HomeScore;
+            bool? humanScores = mode == 1 ? (h <= o ? true : null)
+                              : mode == 3 ? (o <= h ? false : null)
+                              : h < o ? true : o < h ? false : null;
+            if (humanScores is not bool hs) return;
+            bool homeAttacks = hs == homeHuman;
+            if (lm.Ball.IsHomePossession != homeAttacks)
+            {
+                lm.Ball.IsHomePossession = homeAttacks;
+                lm.Ball.CarrierIndex = -1; // ResolveAction picks a carrier from the new side
+            }
+            lm.Ball.Zone = MatchEngine.FieldZone.Attack;
+            _forceShot = true;
+        }
+
+        // Harmony can't type a __result of private ActionType, so wrap the call in IL instead:
+        // ChooseAction(...) -> Override(ChooseAction(...)).
+        static IEnumerable<CodeInstruction> Transpiler(IEnumerable<CodeInstruction> code)
+        {
+            var choose = AccessTools.Method(typeof(MatchEngine), "ChooseAction");
+            int hits = 0;
+            foreach (var c in code)
+            {
+                yield return c;
+                if (c.Calls(choose)) { hits++; yield return new CodeInstruction(OpCodes.Call, AccessTools.Method(typeof(LateChance), nameof(Override))); }
+            }
+            if (hits != 1) Log.Info($"ERROR result: expected 1 ChooseAction call in ResolveAction, found {hits}");
+        }
+
+        static int Override(int action)
+        {
+            if (!_forceShot) return action;
+            _forceShot = false;
+            return 5;
         }
     }
 }
