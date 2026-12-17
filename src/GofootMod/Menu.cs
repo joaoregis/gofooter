@@ -27,6 +27,7 @@ public static class Menu
         new("board", "Diretoria sempre satisfeita (use com Nunca ser demitido)"),
         new("fans", "Torcida sempre satisfeita"),
         new("nofire", "Nunca ser demitido"),
+        new("transferwindow", "Janela de transferências sempre aberta"),
     };
 
     static CanvasLayer? _layer;

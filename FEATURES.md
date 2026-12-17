@@ -24,3 +24,4 @@ Targets below are confirmed in `decompiled/` (game 0.6.5). Shared human/offline 
 | done | `fans` | Fans always satisfied | `CoachSupportService.GetFanState` |
 | done | `nofire` | Never get fired (any prestige) | `CoachConfidenceService.IsDismissalDisabled` |
 | done | `result_win` / `result_draw` / `result_lose` | Force match result (menu selector) | `MatchEngine.ProcessShotOutcome` + `BuildShotNarrationSnapshot`, `PenaltyAttemptService.Resolve` (ctx: `ResolvePenalty`, `PenaltyShootout.TakeKick`). From minute 85 forces a shot for the side that must score (`ResolveAction` prefix + transpiler on `ChooseAction`). Single match only, ignores two-leg aggregate |
+| done | `transferwindow` | Transfer window always open for human deals | `TransferWindowService.IsOpenFor`, `IsOpenForHuman` (off inside `NpcTransferAIService.RunMonthly`). Calendar untouched; dashboard icon still shows real window |
