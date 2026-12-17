@@ -50,6 +50,13 @@ public static class Menu
             box.AddChild(cb);
         }
 
+        // Match result: one choice out of four, stored as result_win/draw/lose toggles.
+        var result = new OptionButton();
+        foreach (var t in Patches.MatchResult.Labels) result.AddItem(t);
+        result.Selected = Patches.MatchResult.Mode;
+        result.ItemSelected += i => Patches.MatchResult.SetMode((int)i);
+        box.AddChild(result);
+
         // "money" is an action, not a toggle.
         box.AddChild(new HSeparator());
         var row = new HBoxContainer();

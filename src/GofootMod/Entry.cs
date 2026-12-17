@@ -44,7 +44,10 @@ public static class Entry
         BackupSaves();
         Settings.Load();
         var harmony = new Harmony("gofootmod");
-        harmony.PatchAll(typeof(Entry).Assembly);
+        // Per class, so one broken target (e.g. after a game update) doesn't take the others down.
+        foreach (var type in AccessTools.GetTypesFromAssembly(typeof(Entry).Assembly))
+            try { harmony.CreateClassProcessor(type).Patch(); }
+            catch (Exception e) { Log.Info($"ERROR patch {type.Name}: {e.GetBaseException().Message}"); }
         foreach (var m in harmony.GetPatchedMethods())
             Log.Info($"patched {m.DeclaringType?.Name}.{m.Name}");
         Menu.Create(gameManager);

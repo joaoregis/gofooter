@@ -23,3 +23,4 @@ Targets below are confirmed in `decompiled/` (game 0.6.5). Shared human/offline 
 | done | `board` | Board always satisfied | `CoachConfidenceService.ApplyDifficulty`, `CoachSupportService.GetBoardState` |
 | done | `fans` | Fans always satisfied | `CoachSupportService.GetFanState` |
 | done | `nofire` | Never get fired (any prestige) | `CoachConfidenceService.IsDismissalDisabled` |
+| done | `result_win` / `result_draw` / `result_lose` | Force match result (menu selector) | `MatchEngine.ProcessShotOutcome` + `BuildShotNarrationSnapshot`, `PenaltyAttemptService.Resolve` (ctx: `ResolvePenalty`, `PenaltyShootout.TakeKick`). Single match only, ignores two-leg aggregate |
