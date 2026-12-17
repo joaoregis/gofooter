@@ -58,6 +58,12 @@ public static class Menu
         result.ItemSelected += i => Patches.MatchResult.SetMode((int)i);
         box.AddChild(result);
 
+        var phase = new OptionButton();
+        foreach (var t in Patches.Phase.Labels) phase.AddItem(t);
+        phase.Selected = Patches.Phase.Mode;
+        phase.ItemSelected += i => Patches.Phase.SetMode((int)i);
+        box.AddChild(phase);
+
         // "money" is an action, not a toggle.
         box.AddChild(new HSeparator());
         var row = new HBoxContainer();
