@@ -27,3 +27,5 @@ Targets below are confirmed in `decompiled/` (game 0.6.5). Shared human/offline 
 | done | `transferwindow` | Transfer window always open for human deals | `TransferWindowService.IsOpenFor`, `IsOpenForHuman` (off inside `NpcTransferAIService.RunMonthly`). Calendar untouched; dashboard icon still shows real window |
 | done | `phase_1..5` | Pin squad form (fase) to a chosen bucket (menu selector) | Writes `fase` after `PlayerDailyTickService.Apply` and `PlayerPhaseValueService.Apply`, and on selection |
 | done | `juniorfire` | Juniors at max fire (momento +3, 1.9x growth) | `JuniorProgressService.ApplyHumanMatch` (prefix/postfix + transpiler on `GetMultiplier` call) |
+| done | `release` (action) | Release a senior player for free from the F1 list | `TransferService.TryFindFreeTransferDestination` + `ReleasePlayerFreeIntent` via `GameIntents` |
+| done | `juniordev` (action) | Set a junior's development % (0-100) from the F1 list | writes `desenvolvimento`, then `JuniorService.EnsureJuniorDefaults` |

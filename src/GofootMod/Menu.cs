@@ -38,8 +38,10 @@ public static class Menu
     {
         _layer = new CanvasLayer { Layer = 128, Visible = false };
         var panel = new PanelContainer { Position = new Vector2(24, 24) };
+        var cols = new HBoxContainer();
         var box = new VBoxContainer();
-        panel.AddChild(box);
+        panel.AddChild(cols);
+        cols.AddChild(box);
         _layer.AddChild(panel);
 
         box.AddChild(new Label { Text = "Gofoot Mod  (F1 fecha)" });
@@ -80,6 +82,11 @@ public static class Menu
         box.AddChild(row);
         box.AddChild(status);
 
+        cols.AddChild(new VSeparator());
+        var tools = new VBoxContainer { CustomMinimumSize = new Vector2(420, 0) };
+        cols.AddChild(tools);
+        BuildSquadTools(tools);
+
         // GameManager is an autoload, so the menu survives scene changes.
         // Deferred: the parent is still inside _Ready.
         gameManager.CallDeferred(Node.MethodName.AddChild, _layer);
@@ -87,10 +94,80 @@ public static class Menu
         Log.Info("menu ready (F1)");
     }
 
+    static Action? _onOpen;
+
     static void Poll()
     {
         var down = Input.IsKeyPressed(Key.F1);
-        if (down && !_wasDown && _layer != null) _layer.Visible = !_layer.Visible;
+        if (down && !_wasDown && _layer != null)
+        {
+            _layer.Visible = !_layer.Visible;
+            if (_layer.Visible) _onOpen?.Invoke();
+        }
         _wasDown = down;
+    }
+
+    // Lists are rebuilt every time the menu opens (F1), so they follow the current save.
+    static void BuildSquadTools(VBoxContainer box)
+    {
+        box.AddChild(new Label { Text = "Elenco: dispensar de graça" });
+        var players = new OptionButton { FitToLongestItem = false };
+        var release = new Button { Text = "Dispensar" };
+        var pStatus = new Label { AutowrapMode = TextServer.AutowrapMode.WordSmart };
+        List<Squad.Entry> pList = new();
+        bool armed = false;
+        void Disarm() { armed = false; release.Text = "Dispensar"; }
+        players.ItemSelected += _ => Disarm();
+        release.Pressed += () =>
+        {
+            if (players.Selected < 0 || players.Selected >= pList.Count) return;
+            if (!armed) { armed = true; release.Text = "Confirmar dispensa?"; return; }
+            pStatus.Text = Squad.Release(pList[players.Selected].Id);
+            Disarm();
+            Fill(players, pList = Squad.Players());
+        };
+        box.AddChild(players);
+        box.AddChild(release);
+        box.AddChild(pStatus);
+
+        box.AddChild(new HSeparator());
+        box.AddChild(new Label { Text = "Juniores: % de evolução" });
+        var juniors = new OptionButton { FitToLongestItem = false };
+        var row = new HBoxContainer();
+        var dev = new SpinBox { MinValue = 0, MaxValue = 100, Step = 1, Suffix = "%", UpdateOnTextChanged = true, CustomMinimumSize = new Vector2(110, 0) };
+        var apply = new Button { Text = "Aplicar" };
+        var jStatus = new Label { AutowrapMode = TextServer.AutowrapMode.WordSmart };
+        List<Squad.Entry> jList = new();
+        void Show(long i) { if (i >= 0 && i < jList.Count) dev.Value = jList[(int)i].Dev; }
+        juniors.ItemSelected += Show;
+        apply.Pressed += () =>
+        {
+            if (juniors.Selected < 0 || juniors.Selected >= jList.Count) return;
+            int sel = juniors.Selected;
+            jStatus.Text = Squad.SetDevelopment(jList[sel].Id, (int)dev.Value);
+            Fill(juniors, jList = Squad.Juniors());
+            if (sel < jList.Count) juniors.Selected = sel;
+        };
+        row.AddChild(dev);
+        row.AddChild(apply);
+        box.AddChild(juniors);
+        box.AddChild(row);
+        box.AddChild(jStatus);
+
+        _onOpen = () =>
+        {
+            Disarm();
+            pStatus.Text = jStatus.Text = "";
+            Fill(players, pList = Squad.Players());
+            Fill(juniors, jList = Squad.Juniors());
+            Show(juniors.Selected);
+        };
+    }
+
+    static void Fill(OptionButton o, List<Squad.Entry> items)
+    {
+        o.Clear();
+        foreach (var e in items) o.AddItem(e.Label);
+        o.Selected = items.Count > 0 ? 0 : -1;
     }
 }
