@@ -4,7 +4,7 @@ namespace GofootMod;
 // Release goes through the game's own intent (same path as "Liberar de graça" in the sale screen).
 public static class Squad
 {
-    public record Entry(string Id, string Label, int Dev = 0);
+    public record Entry(string Id, string Pos, string Name, int Age, int Num); // Num: OVER (senior) or development % (junior)
 
     static GDict? Team()
     {
@@ -18,12 +18,12 @@ public static class Squad
 
     public static List<Entry> Players() => Team() is { } t
         ? PlayerService.GetRoster(t).Select(p => new Entry(PlayerService.GetPlayerKey(p),
-            $"{S(p, "posicao")} {S(p, "nome")}, {I(p, "idade")} anos, {I(p, "OVER")}")).ToList()
+            S(p, "posicao"), S(p, "nome"), I(p, "idade"), I(p, "OVER"))).ToList()
         : new();
 
     public static List<Entry> Juniors() => Team() is { } t && t.TryGetValue("juniores", out var j)
         ? j.AsGodotArray<GDict>().Select(x => new Entry(JuniorService.GetJuniorId(x),
-            $"{S(x, "posicao")} {S(x, "nome")}, {I(x, "idade")} anos ({I(x, "desenvolvimento")}%)", I(x, "desenvolvimento"))).ToList()
+            S(x, "posicao"), S(x, "nome"), I(x, "idade"), I(x, "desenvolvimento"))).ToList()
         : new();
 
     public static string Release(string playerId)

@@ -37,14 +37,21 @@ public static class Menu
     public static void Create(Node gameManager)
     {
         _layer = new CanvasLayer { Layer = 128, Visible = false };
-        var panel = new PanelContainer { Position = new Vector2(24, 24) };
+        // Slightly see-through background; text and controls stay opaque.
+        var panel = new PanelContainer { Position = new Vector2(24, 24), SelfModulate = new Color(1, 1, 1, 0.85f) };
         var cols = new HBoxContainer();
         var box = new VBoxContainer();
         panel.AddChild(cols);
         cols.AddChild(box);
         _layer.AddChild(panel);
 
-        box.AddChild(new Label { Text = "Gofoot Mod  (F1 fecha)" });
+        // Drag the window by its title.
+        var title = new Label { Text = "Gofoot Mod  (F1 fecha, arraste aqui)", MouseFilter = Control.MouseFilterEnum.Stop, MouseDefaultCursorShape = Control.CursorShape.Move };
+        title.GuiInput += e =>
+        {
+            if (e is InputEventMouseMotion m && (m.ButtonMask & MouseButtonMask.Left) != 0) panel.Position += m.Relative;
+        };
+        box.AddChild(title);
         if (Features.Count == 0) box.AddChild(new Label { Text = "Nenhuma feature ainda." });
         foreach (var f in Features)
         {
@@ -83,7 +90,7 @@ public static class Menu
         box.AddChild(status);
 
         cols.AddChild(new VSeparator());
-        var tools = new VBoxContainer { CustomMinimumSize = new Vector2(420, 0) };
+        var tools = new VBoxContainer();
         cols.AddChild(tools);
         BuildSquadTools(tools);
 
@@ -107,67 +114,77 @@ public static class Menu
         _wasDown = down;
     }
 
-    // Lists are rebuilt every time the menu opens (F1), so they follow the current save.
+    // Tables are rebuilt every time the menu opens (F1), so they follow the current save.
     static void BuildSquadTools(VBoxContainer box)
     {
-        box.AddChild(new Label { Text = "Elenco: dispensar de graça" });
-        var players = new OptionButton { FitToLongestItem = false };
-        var release = new Button { Text = "Dispensar" };
-        var pStatus = new Label { AutowrapMode = TextServer.AutowrapMode.WordSmart };
-        List<Squad.Entry> pList = new();
-        bool armed = false;
-        void Disarm() { armed = false; release.Text = "Dispensar"; }
-        players.ItemSelected += _ => Disarm();
-        release.Pressed += () =>
-        {
-            if (players.Selected < 0 || players.Selected >= pList.Count) return;
-            if (!armed) { armed = true; release.Text = "Confirmar dispensa?"; return; }
-            pStatus.Text = Squad.Release(pList[players.Selected].Id);
-            Disarm();
-            Fill(players, pList = Squad.Players());
-        };
-        box.AddChild(players);
-        box.AddChild(release);
-        box.AddChild(pStatus);
+        var status = new Label { AutowrapMode = TextServer.AutowrapMode.WordSmart, CustomMinimumSize = new Vector2(460, 0) };
 
+        box.AddChild(new Label { Text = "Elenco" });
+        var players = Table(box, "Pos", "Nome", "Idade", "Força", "");
         box.AddChild(new HSeparator());
-        box.AddChild(new Label { Text = "Juniores: % de evolução" });
-        var juniors = new OptionButton { FitToLongestItem = false };
-        var row = new HBoxContainer();
-        var dev = new SpinBox { MinValue = 0, MaxValue = 100, Step = 1, Suffix = "%", UpdateOnTextChanged = true, CustomMinimumSize = new Vector2(110, 0) };
-        var apply = new Button { Text = "Aplicar" };
-        var jStatus = new Label { AutowrapMode = TextServer.AutowrapMode.WordSmart };
-        List<Squad.Entry> jList = new();
-        void Show(long i) { if (i >= 0 && i < jList.Count) dev.Value = jList[(int)i].Dev; }
-        juniors.ItemSelected += Show;
-        apply.Pressed += () =>
-        {
-            if (juniors.Selected < 0 || juniors.Selected >= jList.Count) return;
-            int sel = juniors.Selected;
-            jStatus.Text = Squad.SetDevelopment(jList[sel].Id, (int)dev.Value);
-            Fill(juniors, jList = Squad.Juniors());
-            if (sel < jList.Count) juniors.Selected = sel;
-        };
-        row.AddChild(dev);
-        row.AddChild(apply);
-        box.AddChild(juniors);
-        box.AddChild(row);
-        box.AddChild(jStatus);
+        box.AddChild(new Label { Text = "Juniores (evolução %)" });
+        var juniors = Table(box, "Pos", "Nome", "Idade", "Evolução", "");
+        box.AddChild(status);
 
-        _onOpen = () =>
+        void Refresh()
         {
-            Disarm();
-            pStatus.Text = jStatus.Text = "";
-            Fill(players, pList = Squad.Players());
-            Fill(juniors, jList = Squad.Juniors());
-            Show(juniors.Selected);
-        };
+            Clear(players);
+            foreach (var e in Squad.Players())
+            {
+                Cells(players, e);
+                players.AddChild(new Label { Text = e.Num.ToString() });
+                var release = new Button { Text = "Dispensar" };
+                bool armed = false;
+                var id = e.Id;
+                release.Pressed += () =>
+                {
+                    if (!armed) { armed = true; release.Text = "Confirmar?"; return; }
+                    status.Text = Squad.Release(id);
+                    Callable.From(Refresh).CallDeferred(); // not while this button is emitting
+                };
+                players.AddChild(release);
+            }
+
+            Clear(juniors);
+            foreach (var e in Squad.Juniors())
+            {
+                Cells(juniors, e);
+                var dev = new SpinBox { MinValue = 0, MaxValue = 100, Step = 1, Suffix = "%", Value = e.Num, UpdateOnTextChanged = true };
+                var id = e.Id;
+                dev.ValueChanged += v => status.Text = Squad.SetDevelopment(id, (int)v);
+                var max = new Button { Text = "Máx" };
+                max.Pressed += () => dev.Value = 100;
+                juniors.AddChild(dev);
+                juniors.AddChild(max);
+            }
+        }
+
+        _onOpen = () => { status.Text = ""; Refresh(); };
     }
 
-    static void Fill(OptionButton o, List<Squad.Entry> items)
+    static GridContainer Table(VBoxContainer box, params string[] headers)
     {
-        o.Clear();
-        foreach (var e in items) o.AddItem(e.Label);
-        o.Selected = items.Count > 0 ? 0 : -1;
+        var scroll = new ScrollContainer { CustomMinimumSize = new Vector2(460, 300), HorizontalScrollMode = ScrollContainer.ScrollMode.Disabled };
+        var grid = new GridContainer { Columns = headers.Length, SizeFlagsHorizontal = Control.SizeFlags.ExpandFill };
+        grid.AddThemeConstantOverride("h_separation", 12);
+        grid.SetMeta("headers", headers.Length);
+        foreach (var h in headers) grid.AddChild(new Label { Text = h, Modulate = new Color(1, 1, 1, 0.6f) });
+        scroll.AddChild(grid);
+        box.AddChild(scroll);
+        return grid;
+    }
+
+    // Removes the data rows, keeps the header row.
+    static void Clear(GridContainer grid)
+    {
+        int headers = grid.GetMeta("headers").AsInt32();
+        foreach (var c in grid.GetChildren().Skip(headers)) { grid.RemoveChild(c); c.QueueFree(); }
+    }
+
+    static void Cells(GridContainer grid, Squad.Entry e)
+    {
+        grid.AddChild(new Label { Text = e.Pos });
+        grid.AddChild(new Label { Text = e.Name, SizeFlagsHorizontal = Control.SizeFlags.ExpandFill, ClipText = true });
+        grid.AddChild(new Label { Text = e.Age.ToString() });
     }
 }
