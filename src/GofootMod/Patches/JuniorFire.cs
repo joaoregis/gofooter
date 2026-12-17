@@ -41,3 +41,17 @@ static class JuniorFire
     static float Mult(int momentum) =>
         Active ? 1f + 0.3f * JuniorProgressService.MaxMomentum : JuniorProgressService.GetMultiplier(momentum);
 }
+
+// What the junior screen (JunioresModal) and UpdateMomentum read: show +3 right away,
+// without waiting for the next match to write "momento".
+[HarmonyPatch(typeof(JuniorProgressService), nameof(JuniorProgressService.GetMomentum))]
+static class JuniorFireDisplay
+{
+    static void Postfix(IDictionary<string, Godot.Variant> junior, ref int __result)
+    {
+        if (__result < JuniorProgressService.MaxMomentum && Settings.On("juniorfire")
+            && CompetitionValues.Int(junior, "injury_days_remaining") <= 0
+            && junior.TryGetValue("team_id", out var t) && Human.Team(t.AsString()))
+            __result = JuniorProgressService.MaxMomentum;
+    }
+}
