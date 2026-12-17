@@ -9,5 +9,6 @@ if ($Action -eq 'install') {
     dotnet build src/GofootMod -c Release --nologo -v q
     if ($LASTEXITCODE) { throw 'mod build failed' }
 }
+# Save backups are taken by the mod itself on every launch (Entry.BackupSaves).
 dotnet run --project tools/Patcher -c Release -- $Action
 if ($LASTEXITCODE) { throw "patcher $Action failed" }

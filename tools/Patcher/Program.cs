@@ -40,7 +40,10 @@ void Install()
         Directory.CreateDirectory(pristine);
         File.Copy(gameDll, Path.Combine(pristine, "BrasfootRevival.dll"), true);
         File.Copy(gameDeps, Path.Combine(pristine, "BrasfootRevival.deps.json"), true);
-        Console.WriteLine("pristine backup refreshed from game");
+        Console.WriteLine(File.Exists(Path.Combine(pristine, ".installed"))
+            ? "WARNING: the game was updated (unpatched DLL found). Pristine backup refreshed. Run /game-update to re-validate every patch target."
+            : "pristine backup created from game");
+        File.WriteAllText(Path.Combine(pristine, ".installed"), DateTime.Now.ToString("s"));
     }
 
     foreach (var f in modFiles)
@@ -64,8 +67,9 @@ void Install()
         var first = ready.Body.Instructions[0];
         il.InsertBefore(first, il.Create(OpCodes.Ldarg_0));
         il.InsertBefore(first, il.Create(OpCodes.Call, init));
-        asm.Write(gameDll);
+        asm.Write(gameDll + ".tmp"); // never leave a half-written DLL in the game folder
     }
+    File.Move(gameDll + ".tmp", gameDll, true);
 
     // 2. deps.json: add GofootMod.dll to the app's runtime assets. Only GofootMod: 0Harmony must
     //    stay out (see Entry.HookHarmonyResolution), it is resolved by the mod itself.

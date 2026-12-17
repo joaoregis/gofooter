@@ -14,14 +14,14 @@ Personal, offline-only mod for Gofoot (Steam; Godot 4.7 + C# .NET 8). An F1 in-g
 - `backup/pristine/`: original game DLL + deps.json; `backup/saves/`: save copy
 
 ## Commands
-- Deploy (game closed): `.\scripts\deploy.ps1` · restore original: `.\scripts\deploy.ps1 uninstall`
-- Check a run: read `<gameData>\gofootmod.log` (expect `init`, `patched ...`, `menu ready`) and `%APPDATA%\Godot\app_userdata\BrasfootRevival\logs\godot.log`
+- Deploy (game closed): `.\scripts\deploy.ps1`. The mod snapshots the saves on every launch into `%APPDATA%\Godot\app_userdata\BrasfootRevival\gofootmod_backups\` and keeps 5. · restore original: `.\scripts\deploy.ps1 uninstall`
+- Check the latest run (after launching through Steam): `.\scripts\check-log.ps1` (PASS/FAIL; details in `<gameData>\gofootmod.log` and `%APPDATA%\Godot\app_userdata\BrasfootRevival\logs\godot.log`)
 
 ## Conventions
 - One feature = one file `src/GofootMod/Patches/<Id>.cs` + one `Menu.Features` entry + one `FEATURES.md` row.
 - Every patch returns early unless `Settings.On(id)` and the object belongs to the human team (`HumanCoachService.IsHumanTeam`).
 - Prefer patching the narrowest calculation (a chance/cost function) over state-mutating methods; never write to the save directly.
-- Add a feature with `/add-feature`.
+- Add a feature with `/add-feature`; after a Steam update use `/game-update`.
 
 ## Constraints
 - Offline career only: never patch anything under `Online*`/`Net*`.

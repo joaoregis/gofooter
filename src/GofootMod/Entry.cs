@@ -41,12 +41,34 @@ public static class Entry
     [MethodImpl(MethodImplOptions.NoInlining)]
     static void Boot(Node gameManager)
     {
+        BackupSaves();
         Settings.Load();
         var harmony = new Harmony("gofootmod");
         harmony.PatchAll(typeof(Entry).Assembly);
         foreach (var m in harmony.GetPatchedMethods())
             Log.Info($"patched {m.DeclaringType?.Name}.{m.Name}");
         Menu.Create(gameManager);
+    }
+
+    // Toggles persist between sessions and patches can write into the career save, so snapshot
+    // the saves on every launch, before any patch runs. Keeps the last 5 next to the saves folder.
+    static void BackupSaves()
+    {
+        try
+        {
+            var user = ProjectSettings.GlobalizePath("user://");
+            var saves = Path.Combine(user, "saves");
+            if (!Directory.Exists(saves)) return;
+            var root = Path.Combine(user, "gofootmod_backups");
+            var dest = Path.Combine(root, DateTime.Now.ToString("yyyyMMdd-HHmmss"));
+            Directory.CreateDirectory(dest);
+            foreach (var f in Directory.GetFiles(saves))
+                File.Copy(f, Path.Combine(dest, Path.GetFileName(f)));
+            foreach (var old in Directory.GetDirectories(root).OrderByDescending(d => d).Skip(5))
+                Directory.Delete(old, true);
+            Log.Info($"saves backed up to {dest}");
+        }
+        catch (Exception e) { Log.Error(e); }
     }
 }
 

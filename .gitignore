@@ -12,3 +12,10 @@ graphify-out/
 .vs/
 .vscode/
 .idea/
+
+# Secrets (none today; guard)
+.env
+.env.*
+*.pem
+*.key
+credentials.json
