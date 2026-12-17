@@ -1,0 +1,17 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <TargetFramework>net8.0</TargetFramework>
+    <Nullable>enable</Nullable>
+    <ImplicitUsings>enable</ImplicitUsings>
+    <!-- Fixed: the patched game DLL references GofootMod 1.0.0.0 -->
+    <AssemblyVersion>1.0.0.0</AssemblyVersion>
+    <CopyLocalLockFileAssemblies>true</CopyLocalLockFileAssemblies>
+    <GameData Condition="'$(GameData)' == ''">E:\SteamLibrary\steamapps\common\Gofoot\data_BrasfootRevival_windows_x86_64</GameData>
+  </PropertyGroup>
+  <ItemGroup>
+    <PackageReference Include="Lib.Harmony" Version="2.3.6" />
+    <Reference Include="GodotSharp" HintPath="$(GameData)\GodotSharp.dll" Private="false" />
+    <!-- Pristine copy, so the build never depends on the patched DLL -->
+    <Reference Include="BrasfootRevival" HintPath="..\..\backup\pristine\BrasfootRevival.dll" Private="false" />
+  </ItemGroup>
+</Project>

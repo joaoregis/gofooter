@@ -1,0 +1,14 @@
+# Build
+bin/
+obj/
+
+# Game code and data: derived from or copied out of the game, never commit
+decompiled/
+backup/
+graphify-out/
+
+# Tools
+.repowise/
+.vs/
+.vscode/
+.idea/
