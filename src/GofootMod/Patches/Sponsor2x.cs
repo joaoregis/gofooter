@@ -8,7 +8,7 @@ static class Sponsor2x
 {
     static void Prefix(GDict team, ref long amount, FinanceCategory category)
     {
-        if (Settings.On("sponsor2x") && category == FinanceCategory.Sponsorship && amount > 0 && Human.Team(team))
+        if (Settings.On("sponsor2x") && category == FinanceCategory.Sponsorship && amount > 0 && !Money.Injecting && Human.Team(team))
             amount *= 2;
     }
 }

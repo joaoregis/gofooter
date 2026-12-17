@@ -6,7 +6,7 @@ Targets below are confirmed in `decompiled/` (game 0.6.5). Shared human/offline 
 | Status | Id | Feature | Target |
 |---|---|---|---|
 | done | — | Phase 0: loader, Harmony, F1 menu, `gofootmod.json` | `GameManager._Ready` |
-| done | `money` | Set team money | Menu button → `FinanceService.Credit` (`Money.cs`) |
+| done | `money` | Inject money (amount + income category) | Menu button → `FinanceService.Credit` (`Money.cs`) |
 | done | `salary1` | Salaries = 1 (contract untouched) | `PayrollService.SumSalaryArray` (GDict), `RecordSalaryChange` |
 | done | `juniorsalary1` | Junior salaries = 1 | `JuniorService.CalculateMonthlyJuniorPayroll` |
 | done | `energy` | Energy always 100% | `MatchEngine.ApplyLiveMinuteEnergy(LiveMatch, float)` |

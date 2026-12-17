@@ -62,10 +62,13 @@ public static class Menu
         box.AddChild(new HSeparator());
         var row = new HBoxContainer();
         var amount = new SpinBox { MinValue = 0, MaxValue = 1e12, Step = 1_000_000, Value = 10_000_000, CustomMinimumSize = new Vector2(170, 0) };
+        var category = new OptionButton();
+        foreach (var c in Money.Categories) category.AddItem(c.Label);
         var add = new Button { Text = "Adicionar ao caixa" };
         var status = new Label();
-        add.Pressed += () => status.Text = Money.Add((long)amount.Value);
+        add.Pressed += () => status.Text = Money.Add((long)amount.Value, Money.Categories[Math.Max(0, category.Selected)].Category);
         row.AddChild(amount);
+        row.AddChild(category);
         row.AddChild(add);
         box.AddChild(row);
         box.AddChild(status);
