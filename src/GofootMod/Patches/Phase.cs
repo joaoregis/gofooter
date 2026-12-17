@@ -4,7 +4,7 @@ namespace GofootMod.Patches;
 
 // Pins the "fase" (0-100) of every senior player of the human team to the chosen bucket.
 // It is stored per player, so it is rewritten after the two daily/match updates that move it
-// (and right away when the choice changes). Events in between are overwritten the next day.
+// (and right away when the choice changes), plus after message events and contract renewals.
 public static class Phase
 {
     public static readonly string[] Labels = { "Fase normal", "Fase: Excelente", "Fase: Muito boa", "Fase: OK", "Fase: Ruim", "Fase: Muito ruim" };
@@ -25,9 +25,20 @@ public static class Phase
     {
         int mode = Mode;
         if (mode == 0 || save == null || !Human.Offline) return;
+        int v = Values[mode];
+        string date = save.TryGetValue("current_date", out var d) ? d.AsString() : "";
         foreach (var id in HumanCoachService.GetTeamIds(save))
             if (SaveManager.Instance.TryGetTeamData(id, out var team))
-                foreach (var p in PlayerService.GetRoster(team)) p["fase"] = Values[mode];
+                foreach (var p in PlayerService.GetRoster(team))
+                {
+                    if (PlayerService.EnsurePhase(p) == v) continue;
+                    // Same as every game writer of "fase": refresh the market value and record
+                    // the change, so value and phase history stay consistent.
+                    var before = PlayerMetricHistory.Capture(p);
+                    p["fase"] = v;
+                    p["valor"] = PlayerValueService.CalculateValueFromDict(p);
+                    if (date != "") PlayerMetricHistory.Record(p, date, before);
+                }
     }
 
     [HarmonyPatch(typeof(PlayerDailyTickService), nameof(PlayerDailyTickService.Apply))]
@@ -35,4 +46,12 @@ public static class Phase
 
     [HarmonyPatch(typeof(PlayerPhaseValueService), nameof(PlayerPhaseValueService.Apply))]
     static class AfterMatch { static void Postfix(SDict saveData) => Pin(saveData); }
+
+    // Message events (homesick, star rift, ...) nudge "fase" between the daily ticks.
+    [HarmonyPatch(typeof(MessageTriggerService), "ApplyPhase")]
+    static class AfterEvent { static void Postfix(SDict saveData) => Pin(saveData); }
+
+    // Contract renewals (+3) run after the daily tick.
+    [HarmonyPatch(typeof(PlayerContractService), nameof(PlayerContractService.Process))]
+    static class AfterContracts { static void Postfix(SDict save) => Pin(save); }
 }
