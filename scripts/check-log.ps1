@@ -12,7 +12,7 @@ foreach ($f in Get-ChildItem "$root\src\GofootMod\Patches" -Filter *.cs -ErrorAc
     $t = Get-Content $f.FullName -Raw
     if ($t -notmatch 'Settings\.On\(') { Fail "$($f.Name): no Settings.On( gate" }
     if ($t -match '\b(Online|Net[A-Z])\w*') { Fail "$($f.Name): references online/network code ($($Matches[0]))" }
-    if ($t -notmatch 'IsHumanTeam') { Write-Host "warn: $($f.Name): no IsHumanTeam filter, confirm the target only runs for the human team" }
+    if ($t -notmatch 'IsHumanTeam|Human\.(Team|Coach|OwnsPlayer)') { Write-Host "warn: $($f.Name): no human-team filter, confirm the target only runs for the human team" }
 }
 
 $log = Join-Path $GameData 'gofootmod.log'

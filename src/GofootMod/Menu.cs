@@ -9,7 +9,25 @@ public static class Menu
     public record Feature(string Id, string Label);
 
     // Each feature's Harmony patch checks Settings.On(Id). Add new features here.
-    public static readonly List<Feature> Features = new();
+    public static readonly List<Feature> Features = new()
+    {
+        new("salary1", "Salários do elenco = 1 (contrato intacto)"),
+        new("juniorsalary1", "Salários dos juniores = 1"),
+        new("energy", "Energia sempre 100%"),
+        new("noinjury", "Sem lesões"),
+        new("noyellow", "Sem cartão amarelo"),
+        new("nored", "Sem cartão vermelho"),
+        new("nosuspension", "Sem suspensões"),
+        new("tryoutmax", "Peneira sempre 5 estrelas"),
+        new("tryoutfree", "Peneira de graça"),
+        new("nodiscipline", "Juniores sem indisciplina"),
+        new("showtalent", "Mostrar talento escondido"),
+        new("training", "Evolução 2x (treino)"),
+        new("sponsor2x", "Patrocínio em dobro"),
+        new("board", "Diretoria sempre satisfeita (use com Nunca ser demitido)"),
+        new("fans", "Torcida sempre satisfeita"),
+        new("nofire", "Nunca ser demitido"),
+    };
 
     static CanvasLayer? _layer;
     static bool _wasDown;
@@ -31,6 +49,18 @@ public static class Menu
             cb.Toggled += on => Settings.Set(id, on);
             box.AddChild(cb);
         }
+
+        // "money" is an action, not a toggle.
+        box.AddChild(new HSeparator());
+        var row = new HBoxContainer();
+        var amount = new SpinBox { MinValue = 0, MaxValue = 1e12, Step = 1_000_000, Value = 10_000_000, CustomMinimumSize = new Vector2(170, 0) };
+        var add = new Button { Text = "Adicionar ao caixa" };
+        var status = new Label();
+        add.Pressed += () => status.Text = Money.Add((long)amount.Value);
+        row.AddChild(amount);
+        row.AddChild(add);
+        box.AddChild(row);
+        box.AddChild(status);
 
         // GameManager is an autoload, so the menu survives scene changes.
         // Deferred: the parent is still inside _Ready.
