@@ -21,6 +21,7 @@ public static class Menu
         new("tryoutmax", "Peneira sempre 5 estrelas"),
         new("tryoutfree", "Peneira de graça"),
         new("nodiscipline", "Juniores sem indisciplina"),
+        new("juniorfire", "Juniores com foguinho no máximo (evolução 1,9x)"),
         new("showtalent", "Mostrar talento escondido"),
         new("training", "Evolução 2x (treino)"),
         new("sponsor2x", "Patrocínio em dobro"),
