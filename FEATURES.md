@@ -29,3 +29,4 @@ Targets below are confirmed in `decompiled/` (game 0.6.5). Shared human/offline 
 | done | `juniorfire` | Juniors at max fire (momento +3, 1.9x growth) | `JuniorProgressService.ApplyHumanMatch` (prefix/postfix + transpiler on `GetMultiplier` call) |
 | done | `release` (action) | Release a senior player for free from the F1 list | `TransferService.TryFindFreeTransferDestination` + `ReleasePlayerFreeIntent` via `GameIntents` |
 | done | `juniordev` (action) | Set a junior's development % (0-100) from the F1 list | writes `desenvolvimento`, then `JuniorService.EnsureJuniorDefaults` |
+| done | `leagues` (action) | Enrol the human team in a competition of its country from next season (F1 list) | pending list in save key `gofootmod_league_add`; postfix `NationalCompetitionService.RefreshCupEntries` (season change) adds the team, weakest club leaves or swaps into the team's old spot |

@@ -29,6 +29,7 @@ public static class Menu
         new("fans", "Torcida sempre satisfeita"),
         new("nofire", "Nunca ser demitido"),
         new("transferwindow", "Janela de transferências sempre aberta"),
+        new("leagues", "Editor de competições (tabela à direita, vale na próxima temporada)"),
     };
 
     static CanvasLayer? _layer;
@@ -36,6 +37,7 @@ public static class Menu
 
     public static void Create(Node gameManager)
     {
+        _onOpen = null;
         _layer = new CanvasLayer { Layer = 128, Visible = false };
         // Slightly see-through background; text and controls stay opaque.
         var panel = new PanelContainer { Position = new Vector2(24, 24), SelfModulate = new Color(1, 1, 1, 0.85f) };
@@ -93,6 +95,11 @@ public static class Menu
         var tools = new VBoxContainer();
         cols.AddChild(tools);
         BuildSquadTools(tools);
+
+        cols.AddChild(new VSeparator());
+        var leagues = new VBoxContainer();
+        cols.AddChild(leagues);
+        BuildLeagueTools(leagues);
 
         // GameManager is an autoload, so the menu survives scene changes.
         // Deferred: the parent is still inside _Ready.
@@ -159,7 +166,38 @@ public static class Menu
             }
         }
 
-        _onOpen = () => { status.Text = ""; Refresh(); };
+        _onOpen += () => { status.Text = ""; Refresh(); };
+    }
+
+    // Competitions of the human team's country; "Inscrever" enrols it from next season.
+    static void BuildLeagueTools(VBoxContainer box)
+    {
+        var status = new Label { AutowrapMode = TextServer.AutowrapMode.WordSmart, CustomMinimumSize = new Vector2(460, 0) };
+        box.AddChild(new Label { Text = "Competições (inscrição vale na próxima temporada)" });
+        var table = Table(box, "Competição", "Times", "Agora", "");
+        table.GetParent<ScrollContainer>().CustomMinimumSize = new Vector2(460, 640);
+        box.AddChild(status);
+
+        void Refresh()
+        {
+            Clear(table);
+            foreach (var r in Patches.Leagues.List())
+            {
+                table.AddChild(new Label { Text = r.Name, SizeFlagsHorizontal = Control.SizeFlags.ExpandFill, ClipText = true });
+                table.AddChild(new Label { Text = r.Teams.ToString() });
+                table.AddChild(new Label { Text = r.Now ? "Sim" : "—" });
+                var b = new Button { Text = r.Pending ? "Cancelar" : "Inscrever" };
+                var id = r.Id;
+                b.Pressed += () =>
+                {
+                    status.Text = Patches.Leagues.Toggle(id);
+                    Callable.From(Refresh).CallDeferred();
+                };
+                table.AddChild(b);
+            }
+        }
+
+        _onOpen += () => { status.Text = ""; Refresh(); };
     }
 
     static GridContainer Table(VBoxContainer box, params string[] headers)
