@@ -29,7 +29,7 @@ public static class Leagues
             ? v.AsGodotArray<string>() : new Godot.Collections.Array<string>();
 
     // Teams per league for the current season, as the game reads them.
-    static Dictionary<string, List<string>> Current(SDict save)
+    internal static Dictionary<string, List<string>> Current(SDict save)
     {
         var year = save.TryGetValue("current_year", out var y) ? y.AsInt32() : 0;
         var map = new Dictionary<string, List<string>>();

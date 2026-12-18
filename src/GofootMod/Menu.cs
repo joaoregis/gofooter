@@ -110,6 +110,22 @@ public static class Menu
         };
         box.AddChild(showLeagues);
 
+        // Job offer column, same idea.
+        var offersSep = new VSeparator { Visible = false };
+        var offers = new VBoxContainer { Visible = false };
+        cols.AddChild(offersSep);
+        cols.AddChild(offers);
+        var loadOffers = BuildOfferTools(offers);
+        var showOffers = new Button { Text = "Proposta de clube ▸" };
+        showOffers.Pressed += () =>
+        {
+            offersSep.Visible = offers.Visible = !offers.Visible;
+            showOffers.Text = offers.Visible ? "Proposta de clube ◂" : "Proposta de clube ▸";
+            if (offers.Visible) loadOffers();
+            panel.ResetSize();
+        };
+        box.AddChild(showOffers);
+
         // GameManager is an autoload, so the menu survives scene changes.
         // Deferred: the parent is still inside _Ready.
         gameManager.CallDeferred(Node.MethodName.AddChild, _layer);
@@ -207,6 +223,95 @@ public static class Menu
         }
 
         _onOpen += () => { status.Text = ""; Refresh(); };
+    }
+
+    // Any club of the career, with search + filters; "Propor" makes it offer you its job.
+    static Action BuildOfferTools(VBoxContainer box)
+    {
+        const int Max = 150; // rows shown; filters narrow the rest
+        var status = new Label { AutowrapMode = TextServer.AutowrapMode.WordSmart, CustomMinimumSize = new Vector2(560, 0) };
+        box.AddChild(new Label { Text = "Proposta de clube (o clube oferece o cargo de técnico pra você)" });
+        var search = new LineEdit { PlaceholderText = "Buscar clube...", ClearButtonEnabled = true };
+        box.AddChild(search);
+        var filters = new HBoxContainer();
+        var country = new OptionButton { CustomMinimumSize = new Vector2(170, 0), FitToLongestItem = false };
+        var comp = new OptionButton { CustomMinimumSize = new Vector2(220, 0), FitToLongestItem = false };
+        var vacant = new CheckBox { Text = "Sem técnico" };
+        filters.AddChild(country); filters.AddChild(comp); filters.AddChild(vacant);
+        box.AddChild(filters);
+        var count = new Label { Modulate = new Color(1, 1, 1, 0.6f) };
+        box.AddChild(count);
+        var table = Table(box, "Clube", "País", "Rep.", "Técnico", "");
+        table.GetParent<ScrollContainer>().CustomMinimumSize = new Vector2(560, 560);
+        box.AddChild(status);
+
+        List<JobOffer.Club> clubs = new();
+        List<JobOffer.Comp> comps = new();
+        List<string> countryIds = new();   // index 0 = all
+        List<JobOffer.Comp> compItems = new(); // index 0 = all
+
+        void FillComps(string? keep = null)
+        {
+            var c = country.Selected > 0 ? countryIds[country.Selected] : null;
+            compItems = comps.Where(x => c == null || x.CountryId == c).ToList();
+            comp.Clear();
+            comp.AddItem("Todas as competições");
+            foreach (var x in compItems) comp.AddItem(x.Name);
+            comp.Selected = compItems.FindIndex(x => x.Id == keep) + 1; // 0 = all when not found
+        }
+
+        void Refresh()
+        {
+            Clear(table);
+            var q = JobOffer.Fold(search.Text.Trim());
+            var c = country.Selected > 0 ? countryIds[country.Selected] : null;
+            var members = comp.Selected > 0 ? compItems[comp.Selected - 1].Teams : null;
+            var hits = clubs.Where(x =>
+                (q == "" || JobOffer.Fold(x.Name).Contains(q)) &&
+                (c == null || x.CountryId == c) &&
+                (members == null || members.Contains(x.Id)) &&
+                (!vacant.ButtonPressed || x.Vacant)).ToList();
+            count.Text = hits.Count > Max ? $"{hits.Count} clubes (mostrando os {Max} de maior reputação; use a busca ou os filtros)" : $"{hits.Count} clubes";
+            foreach (var x in hits.Take(Max))
+            {
+                table.AddChild(new Label { Text = x.Name, SizeFlagsHorizontal = Control.SizeFlags.ExpandFill, ClipText = true });
+                table.AddChild(new Label { Text = x.Country, ClipText = true, CustomMinimumSize = new Vector2(90, 0) });
+                table.AddChild(new Label { Text = x.Rep.ToString() });
+                table.AddChild(new Label { Text = x.Vacant ? "(vago)" : x.Coach, ClipText = true, CustomMinimumSize = new Vector2(110, 0) });
+                var b = new Button { Text = "Propor" };
+                var id = x.Id;
+                b.Pressed += () => status.Text = JobOffer.Send(id);
+                table.AddChild(b);
+            }
+        }
+
+        search.TextChanged += _ => Refresh();
+        country.ItemSelected += _ => { FillComps(); Refresh(); };
+        comp.ItemSelected += _ => Refresh();
+        vacant.Toggled += _ => Refresh();
+
+        void Load()
+        {
+            status.Text = "";
+            clubs = JobOffer.Clubs();
+            comps = JobOffer.Comps();
+            var keep = country.Selected > 0 ? countryIds[country.Selected] : null;
+            var keepComp = comp.Selected > 0 ? compItems[comp.Selected - 1].Id : null;
+            countryIds = new List<string> { "" };
+            country.Clear();
+            country.AddItem("Todos os países");
+            foreach (var g in clubs.GroupBy(x => x.CountryId).OrderBy(g => g.First().Country))
+            {
+                countryIds.Add(g.Key);
+                country.AddItem(g.First().Country);
+            }
+            country.Selected = Math.Max(0, countryIds.IndexOf(keep ?? ""));
+            FillComps(keepComp);
+            Refresh();
+        }
+
+        _onOpen += () => { if (box.Visible) Load(); }; // only while the column is open
+        return Load;
     }
 
     static GridContainer Table(VBoxContainer box, params string[] headers)
