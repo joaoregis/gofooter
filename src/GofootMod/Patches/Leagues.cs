@@ -82,7 +82,7 @@ public static class Leagues
     internal static void Apply(SDict save, Dictionary<string, List<string>> next, Dictionary<string, GDict> defs)
     {
         var pending = Pending(save);
-        if (pending.Count == 0 || !Human.Offline || !Settings.On("leagues")) return;
+        if (pending.Count == 0 || !Human.Offline) return; // toggle gates marking only: a confirmed enrolment always applies
         var year = (save.TryGetValue("current_year", out var y) ? y.AsInt32() : 0) + 1; // not bumped yet
         foreach (var entry in pending.ToList())
         {
