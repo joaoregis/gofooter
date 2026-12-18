@@ -29,7 +29,6 @@ public static class Menu
         new("fans", "Torcida sempre satisfeita"),
         new("nofire", "Nunca ser demitido"),
         new("transferwindow", "Janela de transferências sempre aberta"),
-        new("leagues", "Editor de competições (tabela à direita, vale na próxima temporada)"),
     };
 
     static CanvasLayer? _layer;
@@ -96,10 +95,20 @@ public static class Menu
         cols.AddChild(tools);
         BuildSquadTools(tools);
 
-        cols.AddChild(new VSeparator());
-        var leagues = new VBoxContainer();
+        // Competitions column: hidden until the button opens it.
+        var leaguesSep = new VSeparator { Visible = false };
+        var leagues = new VBoxContainer { Visible = false };
+        cols.AddChild(leaguesSep);
         cols.AddChild(leagues);
         BuildLeagueTools(leagues);
+        var showLeagues = new Button { Text = "Competições ▸" };
+        showLeagues.Pressed += () =>
+        {
+            leaguesSep.Visible = leagues.Visible = !leagues.Visible;
+            showLeagues.Text = leagues.Visible ? "Competições ◂" : "Competições ▸";
+            panel.ResetSize(); // shrink back when hidden
+        };
+        box.AddChild(showLeagues);
 
         // GameManager is an autoload, so the menu survives scene changes.
         // Deferred: the parent is still inside _Ready.
@@ -181,7 +190,7 @@ public static class Menu
         void Refresh()
         {
             Clear(table);
-            foreach (var r in Patches.Leagues.List())
+            foreach (var r in Leagues.List())
             {
                 table.AddChild(new Label { Text = r.Name, SizeFlagsHorizontal = Control.SizeFlags.ExpandFill, ClipText = true });
                 table.AddChild(new Label { Text = r.Teams.ToString() });
@@ -190,7 +199,7 @@ public static class Menu
                 var id = r.Id;
                 b.Pressed += () =>
                 {
-                    status.Text = Patches.Leagues.Toggle(id);
+                    status.Text = Leagues.Toggle(id);
                     Callable.From(Refresh).CallDeferred();
                 };
                 table.AddChild(b);

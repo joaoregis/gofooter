@@ -1,8 +1,8 @@
 using HarmonyLib;
 
-namespace GofootMod.Patches;
+namespace GofootMod;
 
-// League editor (F1): enrol the human team in a competition of its country for NEXT season.
+// League editor (F1, "Competições" button): enrol the human team in a competition of its country for NEXT season.
 // Running competitions already have fixtures, so the change waits for the season change.
 // Pending enrolments live in the career itself (save key below, saved like any other key).
 // Applied after the game builds next season's team lists (entry rules + national cups):
@@ -60,7 +60,6 @@ public static class Leagues
 
     public static string Toggle(string leagueId)
     {
-        if (!Settings.On("leagues")) return "Ative o \"Editor de competições\" na lista à esquerda.";
         if (Save is not { } save || HumanTeam(save) is not { } team) return "Nenhuma carreira offline carregada.";
         var pending = Pending(save);
         var entry = team + "|" + leagueId;
@@ -82,7 +81,7 @@ public static class Leagues
     internal static void Apply(SDict save, Dictionary<string, List<string>> next, Dictionary<string, GDict> defs)
     {
         var pending = Pending(save);
-        if (pending.Count == 0 || !Human.Offline) return; // toggle gates marking only: a confirmed enrolment always applies
+        if (pending.Count == 0 || !Human.Offline) return;
         var year = (save.TryGetValue("current_year", out var y) ? y.AsInt32() : 0) + 1; // not bumped yet
         foreach (var entry in pending.ToList())
         {
