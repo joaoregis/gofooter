@@ -62,12 +62,20 @@ public static class Menu
             box.AddChild(cb);
         }
 
-        // Match result: one choice out of four, stored as result_win/draw/lose toggles.
+        // Match result: one choice, stored as result_win/draw/lose/fixed toggles; "Placar fixo" shows the score.
         var result = new OptionButton();
         foreach (var t in Patches.MatchResult.Labels) result.AddItem(t);
         result.Selected = Patches.MatchResult.Mode;
-        result.ItemSelected += i => Patches.MatchResult.SetMode((int)i);
         box.AddChild(result);
+        var score = new HBoxContainer { Visible = result.Selected == 4 };
+        var mine = new SpinBox { MinValue = 0, MaxValue = 15, Value = Patches.MatchResult.For, Prefix = "Meu time" };
+        var theirs = new SpinBox { MinValue = 0, MaxValue = 15, Value = Patches.MatchResult.Against, Prefix = "x Adversário" };
+        mine.ValueChanged += v => Settings.SetNum("result_for", (int)v);
+        theirs.ValueChanged += v => Settings.SetNum("result_against", (int)v);
+        score.AddChild(mine);
+        score.AddChild(theirs);
+        box.AddChild(score);
+        result.ItemSelected += i => { Patches.MatchResult.SetMode((int)i); score.Visible = i == 4; };
 
         var phase = new OptionButton();
         foreach (var t in Patches.Phase.Labels) phase.AddItem(t);

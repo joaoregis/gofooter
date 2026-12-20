@@ -51,7 +51,7 @@ Mod pessoal e **só offline** para o [Gofoot](https://store.steampowered.com/) (
 
 | Seletor | Opções |
 |---|---|
-| **Resultado** | Normal · Sempre vencer · Sempre empatar · Sempre perder. Mexe no resultado de cada chute e pênalti, inclusive na disputa de pênaltis. A partir dos 85 minutos, força um chute para o lado que precisa marcar. Vale por partida: ignora o placar agregado de mata-mata em ida e volta. |
+| **Resultado** | Normal · Sempre vencer · Sempre empatar · Sempre perder · Placar fixo. No **Placar fixo** você escolhe o placar exato do tempo normal (ex.: 5x0, 2x3, até 15 gols por lado); os gols saem espalhados ao longo do jogo, nenhum lado passa do número escolhido, e a disputa de pênaltis, se houver, fica normal. Mexe no resultado de cada chute e pênalti, inclusive na disputa de pênaltis. A partir dos 85 minutos, força um chute para o lado que precisa marcar. Vale por partida: ignora o placar agregado de mata-mata em ida e volta. |
 | **Fase do elenco** | Normal · Excelente · Muito boa · OK · Ruim · Muito ruim. Fixa a fase (forma) de todo o elenco. |
 
 ### Ações

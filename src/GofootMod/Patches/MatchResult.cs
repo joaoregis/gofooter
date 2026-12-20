@@ -9,10 +9,17 @@ namespace GofootMod.Patches;
 // handled as its underlying int (Goal = 0, Save = 1, Miss = 3).
 public static class MatchResult
 {
-    public static readonly string[] Labels = { "Resultado normal", "Sempre vencer", "Sempre empatar", "Sempre perder" };
-    static readonly string[] Ids = { "", "result_win", "result_draw", "result_lose" };
+    public static readonly string[] Labels = { "Resultado normal", "Sempre vencer", "Sempre empatar", "Sempre perder", "Placar fixo" };
+    static readonly string[] Ids = { "", "result_win", "result_draw", "result_lose", "result_fixed" };
 
-    public static int Mode => Settings.On("result_win") ? 1 : Settings.On("result_draw") ? 2 : Settings.On("result_lose") ? 3 : 0;
+    public static int Mode => Settings.On("result_win") ? 1 : Settings.On("result_draw") ? 2 : Settings.On("result_lose") ? 3 : Settings.On("result_fixed") ? 4 : 0;
+
+    // Fixed score (mode 4), from the human side's point of view, at the end of normal time.
+    public static int For => Settings.Num("result_for", 1);
+    public static int Against => Settings.Num("result_against", 0);
+
+    // Goals a side should have by `minute` to reach `target`, spread over the match (all by 80'; ResolveAction gets ClockMinute + 1).
+    static int Due(int target, int minute) => target * Math.Min(minute, 80) / 80;
 
     public static void SetMode(int mode)
     {
@@ -29,6 +36,11 @@ public static class MatchResult
         int att = attackHome ? lm.HomeScore : lm.AwayScore;
         int def = attackHome ? lm.AwayScore : lm.HomeScore;
         bool humanAttacks = attackHome == homeHuman;
+        if (mode == 4) // fixed: score until the target, forcing it when behind schedule; never past it
+        {
+            int target = humanAttacks ? For : Against;
+            return att < target && (natural || att < Due(target, lm.ClockMinute + 1));
+        }
         if (mode == 2) // draw: the trailing side equalizes, the leader can't extend, late goals stop
             return att < def || (att == def && natural && lm.CurrentMinute < 70);
         bool attackerShouldWin = (mode == 1) == humanAttacks;
@@ -110,7 +122,7 @@ public static class MatchResult
         }
     }
 
-    // From minute 85, while the result isn't there yet, hand the ball to the side that must
+    // From minute 85 (any minute for a fixed score that is behind schedule), while the result isn't there yet, hand the ball to the side that must
     // score, in the attacking third, and make its next action a shot (Goal() then scores it).
     // ActionType is a private enum: Shot = 5.
     [ThreadStatic] static bool _forceShot;
@@ -122,11 +134,12 @@ public static class MatchResult
         {
             _forceShot = false;
             int mode = Mode;
-            if (mode == 0 || minute < 85) return;
+            if (mode == 0 || (mode != 4 && minute < 85)) return;
             bool homeHuman = Human.Team(lm.HomeTeamId);
             if (homeHuman == Human.Team(lm.AwayTeamId)) return;
             int h = homeHuman ? lm.HomeScore : lm.AwayScore, o = homeHuman ? lm.AwayScore : lm.HomeScore;
-            bool? humanScores = mode == 1 ? (h <= o ? true : null)
+            bool? humanScores = mode == 4 ? (h < Due(For, minute) ? true : o < Due(Against, minute) ? false : null)
+                              : mode == 1 ? (h <= o ? true : null)
                               : mode == 3 ? (o <= h ? false : null)
                               : h < o ? true : o < h ? false : null;
             if (humanScores is not bool hs) return;
