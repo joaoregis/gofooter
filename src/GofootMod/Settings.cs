@@ -6,7 +6,7 @@ namespace GofootMod;
 public static class Settings
 {
     static readonly string FilePath = Path.Combine(Log.Dir, "gofootmod.json");
-    static Dictionary<string, object> _v = new();
+    static volatile Dictionary<string, object> _v = new();
 
     public static bool On(string id) => _v.TryGetValue(id, out var v) && v is true;
     public static int Num(string id, int fallback) => _v.TryGetValue(id, out var v) && v is int n ? n : fallback;
@@ -16,7 +16,7 @@ public static class Settings
 
     static void Put(string id, object value)
     {
-        _v[id] = value;
+        _v = new(_v) { [id] = value }; // swap, don't mutate: match simulation reads this from worker threads
         File.WriteAllText(FilePath, JsonSerializer.Serialize(_v, new JsonSerializerOptions { WriteIndented = true }));
         Log.Info($"{id} = {value}");
     }

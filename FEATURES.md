@@ -1,7 +1,7 @@
 # Features
 
 Every feature is a toggle in the F1 menu, applies only to the human team, and is a Harmony patch gated by `Settings.On("<id>")`.
-Targets below are confirmed in `decompiled/` (game 0.6.5, re-checked on 0.7.0). Shared human/offline checks live in `src/GofootMod/Human.cs`. Several are state mutators (`Apply*`). Before using one, look for the calculation method that feeds it (a chance, cost or multiplier) and prefer that: a mutation persists in the save after the toggle is turned off.
+Targets below are confirmed in `decompiled/` (game 0.6.5, re-checked on 0.7.1). Shared human/offline checks live in `src/GofootMod/Human.cs`. Several are state mutators (`Apply*`). Before using one, look for the calculation method that feeds it (a chance, cost or multiplier) and prefer that: a mutation persists in the save after the toggle is turned off.
 
 | Status | Id | Feature | Target |
 |---|---|---|---|
@@ -24,7 +24,7 @@ Targets below are confirmed in `decompiled/` (game 0.6.5, re-checked on 0.7.0). 
 | done | `fans` | Fans always satisfied | `CoachSupportService.GetFanState` |
 | done | `nofire` | Never get fired (any prestige) | `CoachConfidenceService.IsDismissalDisabled` |
 | done | `result_win` / `result_draw` / `result_lose` / `result_fixed` | Force match result (menu selector); `result_fixed` ends normal time at an exact score (`result_for` x `result_against`, goals spread so all are due by 80', never past the target, shootout left to chance) | `MatchEngine.ProcessShotOutcome` + `BuildShotNarrationSnapshot`, `PenaltyAttemptService.Resolve` (ctx: `ResolvePenalty`, `PenaltyShootout.TakeKick`). From minute 85 forces a shot for the side that must score (`ResolveAction` prefix + transpiler on `ChooseAction`). Single match only, ignores two-leg aggregate |
-| done | `transferwindow` | Transfer window always open for human deals | `TransferWindowService.IsOpenFor`, `IsOpenForHuman` (off inside `NpcTransferAIService.RunMonthly`). Calendar untouched; dashboard icon still shows real window |
+| done | `transferwindow` | Transfer window always open for human deals | `TransferWindowService.IsOpenFor`, `IsOpenForHuman` (off inside `NpcTransferAIService.RunMonthly` and `WorkAhead`). Calendar untouched; dashboard icon still shows real window |
 | done | `phase_1..5` | Pin squad form (fase) to a chosen bucket (menu selector) | Writes `fase` after `PlayerDailyTickService.Apply` and `PlayerPhaseValueService.Apply`, and on selection |
 | done | `juniorfire` | Juniors at max fire (momento +3, 1.9x growth) | `JuniorProgressService.ApplyHumanMatch` (prefix/postfix + transpiler on `GetMultiplier` call) |
 | done | `release` (action) | Release a senior player for free from the F1 list | `TransferService.TryFindFreeTransferDestination` + `ReleasePlayerFreeIntent` via `GameIntents` |

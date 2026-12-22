@@ -14,8 +14,8 @@ static class TransferWindow
     }
 }
 
-// NPC offers for, and answers to, the human team. Not inside the monthly NPC market run,
-// which uses this as its "market open" switch for NPC-to-NPC deals too.
+// NPC offers for, and answers to, the human team. Not inside the NPC market runs (monthly, and
+// the idle-time WorkAhead), which use this as its "market open" switch for NPC-to-NPC deals too.
 [HarmonyPatch(typeof(TransferWindowService), nameof(TransferWindowService.IsOpenForHuman))]
 static class TransferWindowHuman
 {
@@ -29,6 +29,13 @@ static class TransferWindowHuman
 
 [HarmonyPatch(typeof(NpcTransferAIService), nameof(NpcTransferAIService.RunMonthly))]
 static class TransferWindowNpcMarket
+{
+    static void Prefix() => TransferWindowHuman.InNpcMarket = true;
+    static void Finalizer() => TransferWindowHuman.InNpcMarket = false;
+}
+
+[HarmonyPatch(typeof(NpcTransferAIService), nameof(NpcTransferAIService.WorkAhead))]
+static class TransferWindowNpcAhead
 {
     static void Prefix() => TransferWindowHuman.InNpcMarket = true;
     static void Finalizer() => TransferWindowHuman.InNpcMarket = false;
