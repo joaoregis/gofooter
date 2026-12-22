@@ -335,7 +335,7 @@ Logs úteis:
 ## Limitações conhecidas
 
 - Só Windows, e só a versão Steam (o caminho e o nome da DLL são os dela).
-- Feito e testado na versão 0.6.5 do jogo. Atualizações podem quebrar trapaças específicas.
+- Feito na versão 0.6.5 e reconferido na 0.7.0 (os alvos dos patches são aplicados sem erro). Atualizações podem quebrar trapaças específicas.
 - "Sem lesões" não cobre lesões de eventos aleatórios. "Sem suspensões" não cobre punições por apostas.
 - "Resultado" vale por partida: não leva em conta o agregado de ida e volta.
 - Com a janela sempre aberta, o ícone de janela no painel do jogo continua mostrando o calendário real.
