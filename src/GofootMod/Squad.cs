@@ -75,6 +75,6 @@ public static class Squad
         junior["desenvolvimento"] = Math.Clamp(value, 0, 100);
         JuniorService.EnsureJuniorDefaults(junior, S(t, "id")); // recomputes salary/value from development
         Log.Info($"junior {juniorId} desenvolvimento = {value}");
-        return $"Evolução = {value}%." + (value >= 80 ? " Com 80% ou mais o jogo sobe o júnior para o profissional." : "") + " Reabra a tela de juniores para ver.";
+        return $"Evolução = {value}%." + (value >= 100 ? " Com 100% o jogo avisa que ele está pronto para subir ao profissional." : "") + " Reabra a tela de juniores para ver.";
     }
 }

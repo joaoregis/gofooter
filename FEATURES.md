@@ -1,7 +1,7 @@
 # Features
 
 Every feature is a toggle in the F1 menu, applies only to the human team, and is a Harmony patch gated by `Settings.On("<id>")`.
-Targets below are confirmed in `decompiled/` (game 0.6.5, re-checked on 0.7.1). Shared human/offline checks live in `src/GofootMod/Human.cs`. Several are state mutators (`Apply*`). Before using one, look for the calculation method that feeds it (a chance, cost or multiplier) and prefer that: a mutation persists in the save after the toggle is turned off.
+Targets below are confirmed in `decompiled/` (game 0.6.5, re-checked on 0.7.2). Shared human/offline checks live in `src/GofootMod/Human.cs`. Several are state mutators (`Apply*`). Before using one, look for the calculation method that feeds it (a chance, cost or multiplier) and prefer that: a mutation persists in the save after the toggle is turned off.
 
 | Status | Id | Feature | Target |
 |---|---|---|---|
