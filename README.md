@@ -59,7 +59,7 @@ Mod pessoal e **só offline** para o [Gofoot](https://store.steampowered.com/) (
 | Ação | Onde | O que faz |
 |---|---|---|
 | **Adicionar ao caixa** | Coluna esquerda | Põe a quantia escolhida no caixa e lança como receita na categoria que você escolher (outras receitas, venda de jogadores, patrocínio, TV, ingressos…), para o balanço ficar coerente. |
-| **Dispensar jogador** | Tabela "Elenco" | Libera um jogador de graça: ele vai para o primeiro clube que puder pagá-lo, pelo fluxo de dispensa do próprio jogo. Pede confirmação (clique duas vezes). |
+| **Dispensar jogador** | Tabela "Elenco" | Libera um jogador de graça: ele vai para o primeiro clube que puder pagá-lo, pelo fluxo de dispensa do próprio jogo. Com contrato vencido, usa o "Dispensar" do jogo e ele fica livre no mercado. Pede confirmação (clique duas vezes). |
 | **Evolução dos juniores** | Tabela "Juniores" | Define a evolução (%) de cada junior. O botão "Máx" põe 100%. |
 | **Competições ▸** | Abre uma coluna | Inscreve o seu time em qualquer competição do país dele (ex.: estadual, Série D) **a partir da próxima temporada**. Na virada da temporada, o clube mais fraco da competição sai para dar lugar ao seu. Se o seu time estava em outra divisão do mesmo grupo, esse clube fica com a vaga que era sua, então nenhuma competição muda de tamanho. A inscrição pendente fica guardada no próprio save (salve o jogo depois de inscrever). |
 | **Proposta de clube ▸** | Abre uma coluna | Faz **qualquer clube** oferecer o cargo de técnico a você. Tem barra de busca (ignora acentos) e filtros por país, por competição e "sem técnico". O botão **Propor** cria uma proposta de verdade do jogo: ela aparece na janela de propostas normal, e aceitar ou recusar segue as regras do jogo. |
@@ -335,7 +335,7 @@ Logs úteis:
 ## Limitações conhecidas
 
 - Só Windows, e só a versão Steam (o caminho e o nome da DLL são os dela).
-- Feito na versão 0.6.5 e reconferido na 0.7.2 (os alvos dos patches são aplicados sem erro). Atualizações podem quebrar trapaças específicas.
+- Feito na versão 0.6.5 e reconferido na 0.7.6 (os alvos dos patches são aplicados sem erro). Atualizações podem quebrar trapaças específicas.
 - "Sem lesões" não cobre lesões de eventos aleatórios. "Sem suspensões" não cobre punições por apostas.
 - "Resultado" vale por partida: não leva em conta o agregado de ida e volta.
 - Com a janela sempre aberta, o ícone de janela no painel do jogo continua mostrando o calendário real.

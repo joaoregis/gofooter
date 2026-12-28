@@ -33,7 +33,7 @@ public static class Squad
         if (Team() is not { } t) return "Nenhuma carreira offline carregada.";
         var from = S(t, "id");
         if (PlayerService.TryFindInTeam(t, playerId, out var player, out _) && Expired(player))
-            return ReleaseExpired(t, player);
+            return ReleaseExpired(playerId);
         if (!TransferService.TryFindFreeTransferDestination(playerId, from, out var dest, out var destName))
         {
             Log.Info($"release {playerId}: no destination");
@@ -44,27 +44,12 @@ public static class Squad
         return r.Ok ? $"Dispensado para {destName}. Reabra o elenco para ver." : "Não foi possível: " + r.Message;
     }
 
-    // Expired contract: the game only lets him go when some club needs him (checked monthly).
-    // Do the game's "don't renew" step, then hand him to the first club that can pay him, now.
-    static string ReleaseExpired(GDict team, GDict player)
+    // Expired contract: the game's own "Dispensar" (contracts screen). He leaves today as a free agent.
+    static string ReleaseExpired(string id)
     {
-        var save = SaveManager.Instance!.SaveData;
-        var id = PlayerService.GetPlayerKey(player);
-        var decline = GameIntents.SubmitAsync(new DeclineContractRenewalIntent(id)).Result;
-        var from = S(team, "id");
-        var candidates = TeamService.BuildIndex(save).Teams
-            .Where(c => S(c, "id") != from && !HumanCoachService.IsHumanTeam(save, S(c, "id")))
-            .OrderByDescending(c => TransferMarketFitService.NeedsPlayer(c, player.ToDictionary(kv => kv.Key, kv => kv.Value)));
-        foreach (var to in candidates)
-            if (TransferService.ExecuteExpiredTransfer(save, team, to, player))
-            {
-                Log.Info($"release expired {id} -> {S(to, "id")}");
-                return $"Contrato encerrado, foi para {S(to, "nome")}. Reabra o elenco para ver.";
-            }
-        Log.Info($"release expired {id}: no club (decline ok={decline.Ok} {decline.Message})");
-        return TransferWindowService.IsOpenFor(save, from)
-            ? "Nenhum clube aceitou agora; o jogo tenta de novo amanhã."
-            : "Janela fechada: ligue \"Janela de transferências sempre aberta\" e tente de novo.";
+        var r = GameIntents.SubmitAsync(new ResolveContractsIntent([], [id])).Result;
+        Log.Info($"release expired {id}: {r.Ok} {r.Message}");
+        return r.Ok ? "Contrato encerrado, ele ficou livre no mercado. Reabra o elenco para ver." : "Não foi possível: " + r.Message;
     }
 
     public static string SetDevelopment(string juniorId, int value)

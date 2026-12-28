@@ -1,7 +1,7 @@
 # Features
 
 Every feature is a toggle in the F1 menu, applies only to the human team, and is a Harmony patch gated by `Settings.On("<id>")`.
-Targets below are confirmed in `decompiled/` (game 0.6.5, re-checked on 0.7.2). Shared human/offline checks live in `src/GofootMod/Human.cs`. Several are state mutators (`Apply*`). Before using one, look for the calculation method that feeds it (a chance, cost or multiplier) and prefer that: a mutation persists in the save after the toggle is turned off.
+Targets below are confirmed in `decompiled/` (game 0.6.5, re-checked on 0.7.6). Shared human/offline checks live in `src/GofootMod/Human.cs`. Several are state mutators (`Apply*`). Before using one, look for the calculation method that feeds it (a chance, cost or multiplier) and prefer that: a mutation persists in the save after the toggle is turned off.
 
 | Status | Id | Feature | Target |
 |---|---|---|---|
@@ -27,7 +27,7 @@ Targets below are confirmed in `decompiled/` (game 0.6.5, re-checked on 0.7.2). 
 | done | `transferwindow` | Transfer window always open for human deals | `TransferWindowService.IsOpenFor`, `IsOpenForHuman` (off inside `NpcTransferAIService.RunMonthly` and `WorkAhead`). Calendar untouched; dashboard icon still shows real window |
 | done | `phase_1..5` | Pin squad form (fase) to a chosen bucket (menu selector) | Writes `fase` after `PlayerDailyTickService.Apply` and `PlayerPhaseValueService.Apply`, and on selection |
 | done | `juniorfire` | Juniors at max fire (momento +3, 1.9x growth) | `JuniorProgressService.ApplyHumanMatch` (prefix/postfix + transpiler on `GetMultiplier` call) |
-| done | `release` (action) | Release a senior player for free from the F1 list | `TransferService.TryFindFreeTransferDestination` + `ReleasePlayerFreeIntent` via `GameIntents` |
+| done | `release` (action) | Release a senior player for free from the F1 list | `TransferService.TryFindFreeTransferDestination` + `ReleasePlayerFreeIntent` via `GameIntents`; expired contract: `ResolveContractsIntent` (the game's own "Dispensar") |
 | done | `juniordev` (action) | Set a junior's development % (0-100) from the F1 list | writes `desenvolvimento`, then `JuniorService.EnsureJuniorDefaults` |
 | done | `leagues` (action) | Enrol the human team in a competition of its country from next season (F1 "Competições" button, no toggle) | pending list in save key `gofootmod_league_add`; postfix `NationalCompetitionService.RefreshCupEntries` (season change) adds the team, weakest club leaves or swaps into the team's old spot |
 | done | `joboffer` (action) | Any club offers the human coach its job (F1 "Proposta de clube" button: search + country/competition/vacant filters, no toggle) | game's private `CoachJobMarketService.CreatePlayerOffer` (reflection, reason "interest"); accepted by the game's own `AcceptStandingOffer` |
