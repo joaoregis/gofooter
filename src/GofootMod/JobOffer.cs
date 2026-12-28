@@ -56,6 +56,7 @@ public static class JobOffer
     public static string Send(string teamId)
     {
         if (Create == null || ReadDate == null) return "O jogo foi atualizado: proposta indisponível até o mod ser ajustado.";
+        if (Save is not { } save) return "Nenhuma carreira carregada.";
         if (OpenModal() != null) return "Feche a janela de propostas do jogo antes.";
         var coachId = CoachId(save);
         if (!CoachIndex.TryGet(save, coachId, out var coach) || !CoachLifecycleService.IsActive(coach)) return "Técnico não encontrado.";
