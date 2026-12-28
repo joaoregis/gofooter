@@ -8,7 +8,7 @@ public static class Squad
 
     static GDict? Team()
     {
-        var save = Human.Offline ? SaveManager.Instance?.SaveData : null;
+        var save = SaveManager.Instance?.SaveData;
         if (save == null || !save.TryGetValue("player_team_id", out var id)) return null;
         return Human.Team(id.AsString()) && SaveManager.Instance!.TryGetTeamData(id.AsString(), out var team) ? team : null;
     }
@@ -30,7 +30,7 @@ public static class Squad
 
     public static string Release(string playerId)
     {
-        if (Team() is not { } t) return "Nenhuma carreira offline carregada.";
+        if (Team() is not { } t) return "Nenhuma carreira carregada.";
         var from = S(t, "id");
         if (PlayerService.TryFindInTeam(t, playerId, out var player, out _) && Expired(player))
             return ReleaseExpired(playerId);
@@ -54,7 +54,7 @@ public static class Squad
 
     public static string SetDevelopment(string juniorId, int value)
     {
-        if (Team() is not { } t || !t.TryGetValue("juniores", out var j)) return "Nenhuma carreira offline carregada.";
+        if (Team() is not { } t || !t.TryGetValue("juniores", out var j)) return "Nenhuma carreira carregada.";
         var junior = j.AsGodotArray<GDict>().FirstOrDefault(x => JuniorService.GetJuniorId(x) == juniorId);
         if (junior == null) return "Júnior não encontrado.";
         junior["desenvolvimento"] = Math.Clamp(value, 0, 100);

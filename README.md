@@ -1,25 +1,41 @@
 # Gofooter: mod de trapaças para o Gofoot
 
-Mod pessoal e **só offline** para o [Gofoot](https://store.steampowered.com/) (Steam). O jogo é feito em Godot 4 + C# .NET 8. Apertando **F1** dentro do jogo, abre um painel com trapaças para o **seu** time na carreira: dinheiro, salários, energia, lesões, cartões, peneira, resultado das partidas, forma dos jogadores, inscrição em competições, propostas de emprego e mais.
+Mod para o [Gofoot](https://store.steampowered.com/) (Steam). O jogo é feito em Godot 4 + C# .NET 8. Apertando **F1** dentro do jogo, abre um painel com trapaças para o **seu** time na carreira: dinheiro, salários, energia, lesões, cartões, peneira, resultado das partidas, forma dos jogadores, inscrição em competições, propostas de emprego e mais.
 
-> **Aviso.** Projeto de fã, sem nenhuma ligação com os desenvolvedores do Gofoot. Este repositório não traz nenhum arquivo nem código do jogo: você precisa ter o jogo. O mod altera o executável do jogo instalado no seu PC; use por sua conta e risco. Ele **nunca** mexe no modo online, e todas as trapaças afetam só o time humano.
+> **Aviso.** Projeto de fã, sem nenhuma ligação com os desenvolvedores do Gofoot. Este repositório não traz nenhum arquivo nem código do jogo: você precisa ter o jogo. O mod altera o executável do jogo instalado no seu PC; use por sua conta e risco.
 
 ---
 
 ## Sumário
 
-- [O que o mod faz](#o-que-o-mod-faz)
-- [Requisitos](#requisitos)
-- [Instalação](#instalação)
-- [Uso](#uso)
-- [Desinstalar](#desinstalar)
-- [Quando o jogo atualiza na Steam](#quando-o-jogo-atualiza-na-steam)
-- [Como funciona por dentro](#como-funciona-por-dentro)
-- [Estrutura do repositório](#estrutura-do-repositório)
-- [Adicionar uma trapaça nova](#adicionar-uma-trapaça-nova)
-- [Arquivos que o mod cria](#arquivos-que-o-mod-cria)
-- [Problemas comuns](#problemas-comuns)
-- [Limitações conhecidas](#limitações-conhecidas)
+- [Gofooter: mod de trapaças para o Gofoot](#gofooter-mod-de-trapaças-para-o-gofoot)
+  - [Sumário](#sumário)
+  - [O que o mod faz](#o-que-o-mod-faz)
+    - [Opções liga/desliga (painel F1)](#opções-ligadesliga-painel-f1)
+    - [Seletores](#seletores)
+    - [Ações](#ações)
+      - [Detalhes da proposta de clube](#detalhes-da-proposta-de-clube)
+  - [Requisitos](#requisitos)
+  - [Instalação](#instalação)
+    - [1. Clonar](#1-clonar)
+    - [2. Apontar para a pasta do jogo](#2-apontar-para-a-pasta-do-jogo)
+    - [3. Copiar a DLL original do jogo (só na primeira vez)](#3-copiar-a-dll-original-do-jogo-só-na-primeira-vez)
+    - [4. Instalar](#4-instalar)
+    - [5. Conferir](#5-conferir)
+  - [Uso](#uso)
+    - [Saí do time: as trapaças continuam?](#saí-do-time-as-trapaças-continuam)
+  - [Desinstalar](#desinstalar)
+  - [Quando o jogo atualiza na Steam](#quando-o-jogo-atualiza-na-steam)
+  - [Como funciona por dentro](#como-funciona-por-dentro)
+  - [Estrutura do repositório](#estrutura-do-repositório)
+  - [Adicionar uma trapaça nova](#adicionar-uma-trapaça-nova)
+    - [1. Decompilar o jogo para achar a função certa](#1-decompilar-o-jogo-para-achar-a-função-certa)
+    - [2. Escrever o patch](#2-escrever-o-patch)
+    - [3. Registrar no menu](#3-registrar-no-menu)
+    - [4. Instalar e conferir](#4-instalar-e-conferir)
+  - [Arquivos que o mod cria](#arquivos-que-o-mod-cria)
+  - [Problemas comuns](#problemas-comuns)
+  - [Limitações conhecidas](#limitações-conhecidas)
 
 ---
 
@@ -96,10 +112,10 @@ cd gofooter
 O caminho padrão é:
 
 ```
-E:\SteamLibrary\steamapps\common\Gofoot\data_BrasfootRevival_windows_x86_64
+C:\Program Files (x86)\Steam\steamapps\common\Gofoot\data_BrasfootRevival_windows_x86_64
 ```
 
-Se o seu jogo está em outro lugar (ex.: `C:\Program Files (x86)\Steam\steamapps\common\Gofoot\...`), troque esse caminho nos três arquivos onde ele aparece:
+Se o seu jogo está em outro lugar, troque esse caminho nos três arquivos onde ele aparece:
 
 | Arquivo | Linha |
 |---|---|
@@ -204,7 +220,7 @@ O Gofoot é um jogo Godot 4 com a lógica em C#, numa DLL .NET **não ofuscada**
 2. **Carregamento do Harmony (`Entry.cs`)**: o Godot carrega o jogo num `AssemblyLoadContext` isolado. O `0Harmony.dll` fica de propósito **fora** do `deps.json` e é resolvido pelo próprio mod nos dois contextos. Assim existe uma cópia só, e o MonoMod não quebra com tipos duplicados.
 3. **Patches (`src/GofootMod/Patches/*.cs`)**: cada trapaça é uma classe Harmony (prefix, postfix ou transpiler) que:
    - não faz nada se a opção estiver desligada (`Settings.On("<id>")`);
-   - só age no time humano de uma carreira offline (`Human.cs`, que usa `HumanCoachService.IsHumanTeam` do jogo);
+   - só age no time humano (`Human.cs`, que usa `HumanCoachService.IsHumanTeam` do jogo);
    - de preferência mexe na **função de cálculo mais estreita** (uma chance, um custo, um multiplicador) em vez de alterar o save. Assim, desligar a opção desfaz o efeito.
 4. **Menu (`Menu.cs`)**: o painel é montado só com nós Godot comuns (`CanvasLayer`, `CheckBox`, `GridContainer`…) e lambdas nos sinais. O mod **nunca** cria subclasse de `Node`: uma assembly de mod não ganha binding de script do Godot. O F1 é lido no `ProcessFrame` da árvore.
 5. **Ações** (dinheiro, dispensa, competições, proposta) usam os serviços e "intents" do próprio jogo sempre que existem (`FinanceService`, `ReleasePlayerFreeIntent`, `CoachJobMarketService`…). Assim o save fica do jeito que o jogo espera.
@@ -222,7 +238,7 @@ gofooter/
 │   ├── Menu.cs               # painel F1 (opções, seletores, tabelas, colunas)
 │   ├── Settings.cs           # opções liga/desliga → gofootmod.json
 │   ├── Log.cs                # gofootmod.log
-│   ├── Human.cs              # "é o time humano de uma carreira offline?"
+│   ├── Human.cs              # "é o time humano?"
 │   ├── Money.cs              # ação: adicionar ao caixa
 │   ├── Squad.cs              # ações: dispensar jogador, evolução dos juniores
 │   ├── Leagues.cs            # ação: inscrição em competições (próxima temporada)
@@ -275,7 +291,6 @@ static class NoYellow
 Regras:
 
 - Sempre retorne cedo se `Settings.On(id)` for falso ou se o objeto não for do time humano (`Human.Team(...)`).
-- Nunca use nada de `Online*` ou `Net*`. O `check-log.ps1` reprova se encontrar.
 - Prefira calcular a mutar: o que vai pro save continua lá mesmo depois de desligar a opção.
 
 ### 3. Registrar no menu
@@ -340,4 +355,3 @@ Logs úteis:
 - "Resultado" vale por partida: não leva em conta o agregado de ida e volta.
 - Com a janela sempre aberta, o ícone de janela no painel do jogo continua mostrando o calendário real.
 - A inscrição em competição só vale na **próxima** temporada, porque a temporada atual já tem tabela e jogos.
-- Nunca funciona no modo online, e isso é de propósito.

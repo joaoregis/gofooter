@@ -24,7 +24,7 @@ public static class Phase
     public static void Pin(SDict? save)
     {
         int mode = Mode;
-        if (mode == 0 || save == null || !Human.Offline) return;
+        if (mode == 0 || save == null) return;
         int v = Values[mode];
         string date = save.TryGetValue("current_date", out var d) ? d.AsString() : "";
         foreach (var id in HumanCoachService.GetTeamIds(save))

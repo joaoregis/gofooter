@@ -30,4 +30,3 @@ static class <Id>
 - Never subclass `Node` or any Godot type in the mod: classes from the mod assembly get no Godot script binding. Build UI from stock nodes and connect signals with lambdas (`button.Pressed += ...`, `GetTree().ProcessFrame += ...`).
 - `Entry.Init` must not reference Harmony types directly. Put Harmony code in methods it calls.
 - Prefer **calculation** methods (a chance, cost, drain or multiplier) over methods that mutate save state. A mutation persists into the career save after the toggle is turned off.
-- Online play: never patch `Online*` / `Net*` types, and make sure a patched shared method only changes the human team in an offline career.

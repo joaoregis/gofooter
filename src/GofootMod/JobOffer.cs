@@ -15,7 +15,7 @@ public static class JobOffer
     static readonly MethodInfo Create = AccessTools.Method(typeof(CoachJobMarketService), "CreatePlayerOffer");
     static readonly MethodInfo ReadDate = AccessTools.Method(typeof(CoachJobMarketService), "ReadDate");
 
-    static SDict? Save => Human.Offline ? SaveManager.Instance?.SaveData : null;
+    static SDict? Save => SaveManager.Instance?.SaveData;
     static string T(System.Collections.Generic.IDictionary<string, Variant> d, string k) => CompetitionValues.Text(d, k);
     static string CoachId(SDict save) => CompetitionValues.Text(save, "player_coach_id");
 
@@ -56,7 +56,6 @@ public static class JobOffer
     public static string Send(string teamId)
     {
         if (Create == null || ReadDate == null) return "O jogo foi atualizado: proposta indisponível até o mod ser ajustado.";
-        if (Save is not { } save || CompetitiveWorld.IsActive(save)) return "Só na carreira offline.";
         if (OpenModal() != null) return "Feche a janela de propostas do jogo antes.";
         var coachId = CoachId(save);
         if (!CoachIndex.TryGet(save, coachId, out var coach) || !CoachLifecycleService.IsActive(coach)) return "Técnico não encontrado.";

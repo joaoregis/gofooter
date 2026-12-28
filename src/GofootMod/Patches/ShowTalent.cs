@@ -8,6 +8,6 @@ static class ShowTalent
 {
     static void Postfix(ref bool __result)
     {
-        if (Settings.On("showtalent") && Human.Offline) __result = false;
+        if (Settings.On("showtalent")) __result = false;
     }
 }

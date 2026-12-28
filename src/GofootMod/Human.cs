@@ -4,12 +4,9 @@ using Godot;
 
 namespace GofootMod;
 
-// "Is this the human side of an offline career?" Shared by every patch.
 public static class Human
 {
-    public static bool Offline => !GameSession.IsOnline;
-
-    static SDict? Save => Offline ? SaveManager.Instance?.SaveData : null;
+    static SDict? Save => SaveManager.Instance?.SaveData;
 
     public static bool Team(string? teamId) =>
         !string.IsNullOrEmpty(teamId) && Save is { } s && HumanCoachService.IsHumanTeam(s, teamId);
@@ -21,7 +18,7 @@ public static class Human
         team != null && team.TryGetValue("id", out var id) && Team(id.AsString());
 
     public static bool Coach(SDict? save, string coachId) =>
-        Offline && save != null && HumanCoachService.IsHumanCoach(save, coachId);
+        save != null && HumanCoachService.IsHumanCoach(save, coachId);
 
     // ponytail: scans the human rosters per call; fine for a monthly update.
     public static bool OwnsPlayer(GDict player)

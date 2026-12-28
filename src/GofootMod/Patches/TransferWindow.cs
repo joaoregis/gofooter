@@ -23,7 +23,7 @@ static class TransferWindowHuman
 
     static void Postfix(ref bool __result)
     {
-        if (!__result && !InNpcMarket && Settings.On("transferwindow") && Human.Offline) __result = true;
+        if (!__result && !InNpcMarket && Settings.On("transferwindow")) __result = true;
     }
 }
 

@@ -24,5 +24,5 @@ static class NoDiscipline
         if (hits != 1) Log.Info($"ERROR nodiscipline: expected 1 indiscipline constant, found {hits}");
     }
 
-    public static float Chance() => Settings.On("nodiscipline") && Human.Offline ? -1f : 0.0025f;
+    public static float Chance() => Settings.On("nodiscipline") ? -1f : 0.0025f;
 }

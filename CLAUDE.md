@@ -1,7 +1,7 @@
 # CLAUDE.md
 
 ## Project
-Personal, offline-only mod for Gofoot (Steam; Godot 4.7 + C# .NET 8). An F1 in-game menu toggles cheats (money, salaries, energy, injuries, cards, tryouts, ...) for the human team. Plan and status: `FEATURES.md`.
+Mod for Gofoot (Steam; Godot 4.7 + C# .NET 8). An F1 in-game menu toggles cheats (money, salaries, energy, injuries, cards, tryouts, ...) for the human team. Plan and status: `FEATURES.md`.
 
 ## How it works
 - Game logic lives in `<game>\data_BrasfootRevival_windows_x86_64\BrasfootRevival.dll` (not obfuscated).
@@ -24,6 +24,5 @@ Personal, offline-only mod for Gofoot (Steam; Godot 4.7 + C# .NET 8). An F1 in-g
 - Add a feature with `/add-feature`; after a Steam update use `/game-update`.
 
 ## Constraints
-- Offline career only: never patch anything under `Online*`/`Net*`.
 - Never commit `decompiled/`, `backup/`, or game files.
 - Commits carry only the user's name: no Claude co-author lines.

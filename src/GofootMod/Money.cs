@@ -23,7 +23,7 @@ public static class Money
     public static string Add(long amount, FinanceCategory category)
     {
         var save = SaveManager.Instance?.SaveData;
-        if (save == null || !Human.Offline) return "Carregue uma carreira offline.";
+
         var id = save.TryGetValue("player_team_id", out var v) ? v.AsString() : "";
         var euros = MoneyFormatter.ToEuroAmount(amount);
         bool ok;

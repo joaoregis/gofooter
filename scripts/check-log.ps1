@@ -1,6 +1,4 @@
 # PASS/FAIL check for the mod. Exit 1 on any failure.
-# Static (always): every src/GofootMod/Patches/*.cs is gated by Settings.On( and never touches
-#   Online*/Net* code; a patch without IsHumanTeam is only a warning (some targets are human-only).
 # Runtime (latest run in gofootmod.log, after launching through Steam): mod loaded, menu built,
 #   no ERROR, and every [HarmonyPatch(typeof(X), "Y")] / nameof(X.Y) target in src/ was patched.
 param([string]$GameData = 'E:\SteamLibrary\steamapps\common\Gofoot\data_BrasfootRevival_windows_x86_64')
@@ -11,7 +9,6 @@ function Fail($msg) { Write-Host "FAIL: $msg"; $script:fail++ }
 foreach ($f in Get-ChildItem "$root\src\GofootMod\Patches" -Filter *.cs -ErrorAction SilentlyContinue) {
     $t = Get-Content $f.FullName -Raw
     if ($t -notmatch 'Settings\.On\(') { Fail "$($f.Name): no Settings.On( gate" }
-    if ($t -match '\b(Online|Net[A-Z])\w*') { Fail "$($f.Name): references online/network code ($($Matches[0]))" }
     if ($t -notmatch 'IsHumanTeam|Human\.(Team|Coach|OwnsPlayer)') { Write-Host "warn: $($f.Name): no human-team filter, confirm the target only runs for the human team" }
 }
 
