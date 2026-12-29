@@ -1,7 +1,7 @@
 # PASS/FAIL check for the mod. Exit 1 on any failure.
-# Runtime (latest run in gofootmod.log, after launching through Steam): mod loaded, menu built,
+# Runtime (this mod's lines in mods/loader.log, which holds only the latest run, after launching through Steam): mod loaded, menu built,
 #   no ERROR, and every [HarmonyPatch(typeof(X), "Y")] / nameof(X.Y) target in src/ was patched.
-param([string]$GameData = 'E:\SteamLibrary\steamapps\common\Gofoot\data_BrasfootRevival_windows_x86_64')
+param([string]$Game = 'E:\SteamLibrary\steamapps\common\Gofoot')
 $root = Split-Path $PSScriptRoot
 $fail = 0
 function Fail($msg) { Write-Host "FAIL: $msg"; $script:fail++ }
@@ -12,14 +12,12 @@ foreach ($f in Get-ChildItem "$root\src\GofootMod\Patches" -Filter *.cs -ErrorAc
     if ($t -notmatch 'IsHumanTeam|Human\.(Team|Coach|OwnsPlayer)') { Write-Host "warn: $($f.Name): no human-team filter, confirm the target only runs for the human team" }
 }
 
-$log = Join-Path $GameData 'gofootmod.log'
-$lines = if (Test-Path $log) { @(Get-Content $log) } else { @() }
-$start = ($lines | Select-String -Pattern '\] init ' | Select-Object -Last 1).LineNumber
-if (-not $start) {
-    Fail 'no init line in gofootmod.log (mod did not load)'
+$log = Join-Path $Game 'mods\loader.log'
+$run = if (Test-Path $log) { @(Get-Content $log -Encoding utf8 | Where-Object { $_ -match '\] \[gofooter\] |\] \[loader\] .*gofooter' }) } else { @() }
+if (-not $run) {
+    Fail 'no gofooter lines in mods/loader.log (mod did not load)'
 } else {
-    $run = $lines[($start - 1)..($lines.Count - 1)]
-    $patched = @($run | ForEach-Object { if ($_ -match '\] patched (\S+)$') { $Matches[1] } })
+    $patched = @($run | ForEach-Object { if ($_ -match '\] patched (.+)$') { $Matches[1] -split ', ' } })
     $expected = @(Get-ChildItem "$root\src" -Recurse -Filter *.cs |
         Select-String -Pattern 'HarmonyPatch\(typeof\(([\w.]+)\),\s*(?:nameof\([\w.]+\.(\w+)\)|"(\w+)")' |
         ForEach-Object { $g = $_.Matches[0].Groups; "$($g[1].Value.Split('.')[-1]).$($g[2].Value)$($g[3].Value)" } |

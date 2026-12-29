@@ -22,7 +22,7 @@ static class <Id>
 
 - Use a **Postfix** (`static void Postfix(ref T __result)`) when the original must still run for its side effects.
 - For overloaded or private targets, use `static MethodBase TargetMethod() => AccessTools.Method(typeof(X), "Name", new[] { typeof(A) });`. `check-log.ps1` cannot see these targets, so confirm them in its `patched:` list.
-- `ref` parameters and `__instance` follow Harmony's naming rules. A wrong parameter name makes the patch throw at startup, and the error shows in `gofootmod.log`.
+- `ref` parameters and `__instance` follow Harmony's naming rules. A wrong parameter name makes the patch throw at startup, and the error shows in `mods/loader.log`.
 
 ## Runtime rules (learned the hard way)
 

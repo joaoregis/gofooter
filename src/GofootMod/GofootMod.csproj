@@ -3,15 +3,17 @@
     <TargetFramework>net8.0</TargetFramework>
     <Nullable>enable</Nullable>
     <ImplicitUsings>enable</ImplicitUsings>
-    <!-- Fixed: the patched game DLL references GofootMod 1.0.0.0 -->
-    <AssemblyVersion>1.0.0.0</AssemblyVersion>
-    <CopyLocalLockFileAssemblies>true</CopyLocalLockFileAssemblies>
-    <GameData Condition="'$(GameData)' == ''">E:\SteamLibrary\steamapps\common\Gofoot\data_BrasfootRevival_windows_x86_64</GameData>
+    <GofootDir Condition="'$(GofootDir)' == ''">E:\SteamLibrary\steamapps\common\Gofoot</GofootDir>
+    <GameData>$(GofootDir)\data_BrasfootRevival_windows_x86_64</GameData>
+    <!-- The loader keeps the untouched DLL in original/ -->
+    <GameDll>$(GameData)\original\BrasfootRevival.dll</GameDll>
+    <GameDll Condition="!Exists('$(GameDll)')">$(GameData)\BrasfootRevival.dll</GameDll>
+    <LoaderDir Condition="'$(LoaderDir)' == ''">$(MSBuildThisFileDirectory)..\..\..\gofoot-mod-loader\src\GofootLoader\bin\Release\net8.0</LoaderDir>
   </PropertyGroup>
   <ItemGroup>
-    <PackageReference Include="Lib.Harmony" Version="2.3.6" />
+    <PackageReference Include="Lib.Harmony" Version="2.3.6" ExcludeAssets="runtime" />
+    <Reference Include="GofootLoader" HintPath="$(LoaderDir)\GofootLoader.dll" Private="false" />
     <Reference Include="GodotSharp" HintPath="$(GameData)\GodotSharp.dll" Private="false" />
-    <!-- Pristine copy, so the build never depends on the patched DLL -->
-    <Reference Include="BrasfootRevival" HintPath="..\..\backup\pristine\BrasfootRevival.dll" Private="false" />
+    <Reference Include="BrasfootRevival" HintPath="$(GameDll)" Private="false" />
   </ItemGroup>
 </Project>

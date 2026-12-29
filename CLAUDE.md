@@ -5,19 +5,20 @@ Mod for Gofoot (Steam; Godot 4.7 + C# .NET 8). An F1 in-game menu toggles cheats
 
 ## How it works
 - Game logic lives in `<game>\data_BrasfootRevival_windows_x86_64\BrasfootRevival.dll` (not obfuscated).
-- `tools/Patcher` (Mono.Cecil) prepends `GofootMod.Entry.Init(this)` to `GameManager._Ready` and adds `GofootMod.dll` + `0Harmony.dll` to the game's `deps.json`. It always patches from `backup/pristine/` and refreshes that copy when it finds an unpatched (e.g. Steam-updated) game DLL.
-- `src/GofootMod` (net8.0): `Entry` (Harmony.PatchAll), `Menu` (F1 panel; plain Godot nodes + signal lambdas, never subclass Node), `Settings` (`gofootmod.json`), `Log` (`gofootmod.log`, both in the game data folder).
+- The game is patched by [Gofoot Mod Loader](https://github.com/joaoregis/gofoot-mod-loader), cloned at `..\gofoot-mod-loader`. This repository is one of its mods: `<game>\mods\gofooter\` (`GofootMod.dll` + `mod.json`).
+- `src/GofootMod` (net8.0): `Entry` (`IMod.Load`: patches + menu), `Menu` (F1 panel; plain Godot nodes + signal lambdas, never subclass Node), `Settings` and `Log` (thin wrappers over the loader's: `<game>\mods\config\gofooter.json`, `<game>\mods\loader.log`).
 
 ## Key paths
-- `decompiled/`: ILSpy output of the game DLL (read-only reference, gitignored). Regenerate: `ilspycmd -p -o decompiled -r <gameData> backup/pristine/BrasfootRevival.dll`
+- `decompiled/`: ILSpy output of the game DLL (read-only reference, gitignored). Regenerate: `ilspycmd -p -o decompiled -r <gameData> <gameData>/original/BrasfootRevival.dll`
 - `graphify-out/`: graph of `decompiled/` + `src/` (gitignored)
-- `backup/pristine/`: original game DLL + deps.json; `backup/saves/`: save copy
+- `<gameData>\original\`: untouched game DLL + deps.json, kept by the loader. `backup/` (gitignored) holds older local copies; the gofoot-db project reads `backup/pristine/`
 
 ## Commands
-- Deploy (game closed): `.\scripts\deploy.ps1`. The mod snapshots the saves on every launch into `%APPDATA%\Godot\app_userdata\BrasfootRevival\gofootmod_backups\` and keeps 5. · restore original: `.\scripts\deploy.ps1 uninstall`
-- Check the latest run (after launching through Steam): `.\scripts\check-log.ps1` (PASS/FAIL; details in `<gameData>\gofootmod.log` and `%APPDATA%\Godot\app_userdata\BrasfootRevival\logs\godot.log`)
+- Deploy (game closed; the loader must be installed): `.\scripts\deploy.ps1` · remove: `.\scripts\deploy.ps1 uninstall`. The loader copies the saves on every launch into `%APPDATA%\Godot\app_userdata\BrasfootRevival\mod_backups\` and keeps 5.
+- Check the latest run (after launching through Steam): `.\scripts\check-log.ps1` (PASS/FAIL; details in `<game>\mods\loader.log` and `%APPDATA%\Godot\app_userdata\BrasfootRevival\logs\godot.log`)
 
 ## Conventions
+- Use the loader's API (`Career`, `Club`, `Player`) where it covers the need; patch the game directly for the rest.
 - One feature = one file `src/GofootMod/Patches/<Id>.cs` + one `Menu.Features` entry + one `FEATURES.md` row.
 - Every patch returns early unless `Settings.On(id)` and the object belongs to the human team (`HumanCoachService.IsHumanTeam`).
 - Prefer patching the narrowest calculation (a chance/cost function) over state-mutating methods; never write to the save directly.

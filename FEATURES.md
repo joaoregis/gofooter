@@ -5,7 +5,7 @@ Targets below are confirmed in `decompiled/` (game 0.6.5, re-checked on 0.7.6). 
 
 | Status | Id | Feature | Target |
 |---|---|---|---|
-| done | — | Phase 0: loader, Harmony, F1 menu, `gofootmod.json` | `GameManager._Ready` |
+| done | — | Phase 0: F1 menu; loading, Harmony, settings and log come from Gofoot Mod Loader | `Entry.Load` |
 | done | `money` | Inject money (amount + income category) | Menu button → `FinanceService.Credit` (`Money.cs`) |
 | done | `salary1` | Salaries = 1 (contract untouched) | `PayrollService.SumSalaryArray` (GDict), `RecordSalaryChange` |
 | done | `juniorsalary1` | Junior salaries = 1 | `JuniorService.CalculateMonthlyJuniorPayroll` |
