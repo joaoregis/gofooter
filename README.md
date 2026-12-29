@@ -1,41 +1,10 @@
 # Gofooter: mod de trapaças para o Gofoot
 
-Mod para o [Gofoot](https://store.steampowered.com/) (Steam). O jogo é feito em Godot 4 + C# .NET 8. Apertando **F1** dentro do jogo, abre um painel com trapaças para o **seu** time na carreira: dinheiro, salários, energia, lesões, cartões, peneira, resultado das partidas, forma dos jogadores, inscrição em competições, propostas de emprego e mais.
+Mod para o [Gofoot](https://store.steampowered.com/app/4925690/Gofoot/) (Steam). A tecla **F1** abre, dentro do jogo, um painel com trapaças para o **seu** time na carreira: dinheiro, salários, energia, lesões, cartões, peneira, resultado das partidas, forma dos jogadores, inscrição em competições, propostas de emprego e mais.
 
 > **Aviso.** Projeto de fã, sem nenhuma ligação com os desenvolvedores do Gofoot. Este repositório não traz nenhum arquivo nem código do jogo: você precisa ter o jogo. O mod é carregado pelo [Gofoot Mod Loader](https://github.com/joaoregis/gofoot-mod-loader), que altera o jogo instalado no seu PC; use por sua conta e risco.
 
----
-
-## Sumário
-
-- [Gofooter: mod de trapaças para o Gofoot](#gofooter-mod-de-trapaças-para-o-gofoot)
-  - [Sumário](#sumário)
-  - [O que o mod faz](#o-que-o-mod-faz)
-    - [Opções liga/desliga (painel F1)](#opções-ligadesliga-painel-f1)
-    - [Seletores](#seletores)
-    - [Ações](#ações)
-      - [Detalhes da proposta de clube](#detalhes-da-proposta-de-clube)
-  - [Requisitos](#requisitos)
-  - [Instalação](#instalação)
-    - [1. Instalar o Gofoot Mod Loader](#1-instalar-o-gofoot-mod-loader)
-    - [2. Instalar o mod](#2-instalar-o-mod)
-    - [3. Conferir](#3-conferir)
-  - [Uso](#uso)
-    - [Saí do time: as trapaças continuam?](#saí-do-time-as-trapaças-continuam)
-  - [Desinstalar](#desinstalar)
-  - [Quando o jogo atualiza na Steam](#quando-o-jogo-atualiza-na-steam)
-  - [Como funciona por dentro](#como-funciona-por-dentro)
-  - [Estrutura do repositório](#estrutura-do-repositório)
-  - [Adicionar uma trapaça nova](#adicionar-uma-trapaça-nova)
-    - [1. Decompilar o jogo para achar a função certa](#1-decompilar-o-jogo-para-achar-a-função-certa)
-    - [2. Escrever o patch](#2-escrever-o-patch)
-    - [3. Registrar no menu](#3-registrar-no-menu)
-    - [4. Instalar e conferir](#4-instalar-e-conferir)
-  - [Arquivos que o mod cria](#arquivos-que-o-mod-cria)
-  - [Problemas comuns](#problemas-comuns)
-  - [Limitações conhecidas](#limitações-conhecidas)
-
----
+[O que o mod faz](#o-que-o-mod-faz) · [Requisitos](#requisitos) · [Instalação](#instalação) · [Uso](#uso) · [Desinstalar](#desinstalar) · [Quando o jogo atualiza na Steam](#quando-o-jogo-atualiza-na-steam) · [Como funciona por dentro](#como-funciona-por-dentro) · [Estrutura do repositório](#estrutura-do-repositório) · [Adicionar uma trapaça nova](#adicionar-uma-trapaça-nova) · [Arquivos que o mod cria](#arquivos-que-o-mod-cria) · [Problemas comuns](#problemas-comuns) · [Limitações conhecidas](#limitações-conhecidas)
 
 ## O que o mod faz
 
@@ -85,32 +54,29 @@ Mod para o [Gofoot](https://store.steampowered.com/) (Steam). O jogo é feito em
 - **Fechar a janela de propostas no X recusa todas as propostas pendentes.** Isso é do jogo. Por isso o mod não cria proposta nova enquanto essa janela estiver aberta.
 - Não aparecem clubes de outro técnico humano. Clubes que te consideram "traíra" recusam a proposta, como no jogo normal.
 
----
-
 ## Requisitos
 
 - Windows 10/11
 - Gofoot instalado pela Steam
 - [Gofoot Mod Loader](https://github.com/joaoregis/gofoot-mod-loader)
-- [.NET SDK](https://dotnet.microsoft.com/download), para compilar o mod
+- [.NET 10 SDK](https://dotnet.microsoft.com/download), para compilar o loader e o mod
 - PowerShell (já vem no Windows)
-
----
 
 ## Instalação
 
 ### 1. Instalar o Gofoot Mod Loader
 
-Baixe os dois repositórios lado a lado e instale o loader primeiro, seguindo o README dele:
+**Feche o jogo** (as DLLs ficam travadas enquanto ele roda), baixe os dois repositórios lado a lado e instale o loader, com a pasta do seu jogo:
 
 ```powershell
 git clone https://github.com/joaoregis/gofoot-mod-loader.git
 git clone https://github.com/joaoregis/gofooter.git
+.\gofoot-mod-loader\scripts\deploy.ps1 -Game "C:\Program Files (x86)\Steam\steamapps\common\Gofoot"
 ```
 
 ### 2. Instalar o mod
 
-**Feche o jogo** (as DLLs ficam travadas enquanto ele roda) e rode, com a pasta do seu jogo:
+Ainda com o jogo fechado:
 
 ```powershell
 cd gofooter
@@ -129,8 +95,6 @@ Abra o jogo pela Steam, espere chegar ao menu e rode:
 
 Ele deve terminar com `PASS: N declared target(s) patched, no errors`. Avisos `warn:` sobre "human-team filter" são esperados (essas funções do jogo já só rodam para o time humano).
 
----
-
 ## Uso
 
 1. Abra o jogo pela Steam e carregue a sua carreira.
@@ -139,13 +103,11 @@ Ele deve terminar com `PASS: N declared target(s) patched, no errors`. Avisos `w
 4. As opções liga/desliga são salvas na hora em `mods\config\gofooter.json` e continuam valendo nas próximas vezes que abrir o jogo.
 5. As tabelas (elenco, juniores, competições, clubes) são recarregadas toda vez que o painel abre, então sempre mostram o save atual.
 
-**Antes de testar algo que mexe no save** (dispensar, inscrever em competição, aceitar proposta), prefira uma carreira de teste. De qualquer forma, o mod faz backup automático dos saves toda vez que o jogo abre (veja [Arquivos que o mod cria](#arquivos-que-o-mod-cria)).
+**Antes de testar algo que mexe no save** (dispensar, inscrever em competição, aceitar proposta), prefira uma carreira de teste. De qualquer forma, o loader copia os saves toda vez que o jogo abre (veja [Arquivos que o mod cria](#arquivos-que-o-mod-cria)).
 
 ### Saí do time: as trapaças continuam?
 
 Não. Cada trapaça confere se o time é o **seu** time atual. Se você pedir demissão ou trocar de clube, os efeitos passam para o clube novo, e o antigo volta a ser um clube normal.
-
----
 
 ## Desinstalar
 
@@ -155,9 +117,7 @@ Com o jogo fechado:
 .\scripts\deploy.ps1 uninstall
 ```
 
-Isso apaga o mod da pasta `mods`. Para só desligar, use **Opções → Mods** no jogo. Para voltar ao jogo original, desinstale também o loader.
-
----
+Use o mesmo `-Game` da instalação. Isso apaga o mod da pasta `mods`. Para só desligar, use **Opções → Mods** no jogo. Para voltar ao jogo original, desinstale também o loader.
 
 ## Quando o jogo atualiza na Steam
 
@@ -166,8 +126,6 @@ A Steam substitui a DLL do jogo, então nenhum mod carrega: o F1 não faz nada. 
 1. Feche o jogo e instale de novo o Gofoot Mod Loader (`deploy.ps1` dele).
 2. Rode `.\scripts\deploy.ps1` deste repositório, abra o jogo e rode `.\scripts\check-log.ps1`.
 3. Se aparecer `FAIL` ou `ERROR patch X`, a atualização renomeou ou mudou alguma função que o mod usa. Só a trapaça afetada para de funcionar; as outras continuam, porque cada patch é aplicado separadamente. Para consertar, regenere o código decompilado (veja abaixo) e ajuste o patch correspondente.
-
----
 
 ## Como funciona por dentro
 
@@ -183,8 +141,6 @@ O Gofoot é um jogo Godot 4 com a lógica em C#, numa DLL .NET **não ofuscada**
 5. **Ações** (dinheiro, dispensa, competições, proposta) usam os serviços e "intents" do próprio jogo sempre que existem (`FinanceService`, `ReleasePlayerFreeIntent`, `CoachJobMarketService`…). Assim o save fica do jeito que o jogo espera.
 
 Cada classe de patch é aplicada separadamente (`CreateClassProcessor(type).Patch()` dentro de um `try`): se uma atualização do jogo quebrar uma função, só aquela trapaça falha, e isso fica registrado em `mods\loader.log`.
-
----
 
 ## Estrutura do repositório
 
@@ -211,8 +167,6 @@ gofooter/
 ```
 
 Ficam **fora** do Git (`.gitignore`): `decompiled/` (código do jogo decompilado), `backup/` (cópias locais), `graphify-out/` e `bin/`/`obj/`.
-
----
 
 ## Adicionar uma trapaça nova
 
@@ -271,8 +225,6 @@ O `check-log.ps1` lê todos os `[HarmonyPatch(typeof(X), nameof(X.Y))]` ou `"Y"`
 
 > Com o [Claude Code](https://claude.com/claude-code), os skills `/add-feature` e `/game-update` (em `.claude/skills/`) automatizam esse fluxo.
 
----
-
 ## Arquivos que o mod cria
 
 | Arquivo | Onde | Para quê |
@@ -283,8 +235,6 @@ O `check-log.ps1` lê todos os `[HarmonyPatch(typeof(X), nameof(X.Y))]` ou `"Y"`
 | chave `gofootmod_league_add` | dentro do save da carreira | inscrições em competições esperando a virada de temporada |
 
 Para restaurar um save: feche o jogo e copie os arquivos de um backup em `mod_backups\...` de volta para `%APPDATA%\Godot\app_userdata\BrasfootRevival\saves\`.
-
----
 
 ## Problemas comuns
 
@@ -302,8 +252,6 @@ Logs úteis:
 
 - `<jogo>\mods\loader.log`
 - `%APPDATA%\Godot\app_userdata\BrasfootRevival\logs\godot.log`
-
----
 
 ## Limitações conhecidas
 
